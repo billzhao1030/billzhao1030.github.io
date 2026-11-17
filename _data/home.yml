@@ -149,7 +149,7 @@ projects:
       venue: "Preprint, 2026"
       authors: "<strong>Xunyi Zhao</strong>*, Sihao Lin*, Gengze Zhou, Zerui Li, Shijie Li, Wei Tao, Jiajun Liu, Qi Wu"
       note: "* Equal Contribution"
-      image: "assets/projects/ivln-tp.png"
+      image: "assets/projects/ivln-tp.webp"
       image_alt: "IVLN thumbnail"
       placeholder: "IVLN"
       links:
