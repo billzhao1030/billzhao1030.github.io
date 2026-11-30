@@ -7,8 +7,26 @@
   <title>{% if page.title %}{{ page.title }} · {{ data.site.title }}{% else %}{{ data.site.title }}{% endif %}</title>
   <meta property="og:title" content="{% if page.title %}{{ page.title }} · {{ data.site.title }}{% else %}{{ data.site.title }}{% endif %}">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="{{ data.site.theme_color }}">
+  <meta name="theme-color" content="{{ data.site.theme_color }}" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="{{ data.site.theme_color_dark | default: '#0b1220' }}" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+  <script>
+    /* Set the stored theme before first paint so the page never flashes the
+       wrong one, and mark the document as scripted so reveal styles arm. */
+    (function () {
+      var r = document.documentElement;
+      r.classList.add('js');
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t);
+      } catch (e) {}
+      /* Reveal styles hide content until site.js observes it. If that script
+         never arrives, drop the class again so the page is never left blank. */
+      setTimeout(function () {
+        if (!window.__siteReady) r.classList.remove('js');
+      }, 1500);
+    })();
+  </script>
 </head>
 <body>
   {% include site-header.html %}
@@ -18,5 +36,7 @@
   </main>
 
   {% include site-footer.html %}
+
+  <script src="{{ '/assets/site.js' | relative_url }}" defer></script>
 </body>
 </html>

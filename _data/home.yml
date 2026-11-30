@@ -1,7 +1,8 @@
 site:
   title: "Xunyi Zhao"
   url: "https://billzhao1030.github.io/"
-  theme_color: "#f6f3ee"
+  theme_color: "#eef1f8"
+  theme_color_dark: "#0b1220"
 
 nav:
   - label: "Home"
@@ -15,7 +16,7 @@ profile:
   photo: "assets/profile.jpg"
   photo_alt: "Xunyi Zhao"
   title: "Ph.D. Researcher"
-  affiliation: "University of Adelaide"
+  affiliation: "Adelaide University"
   location: "Adelaide, Australia"
   links:
     - label: "Email"
@@ -40,9 +41,9 @@ profile:
 about:
   heading: "About Me"
   paragraphs:
-    - "Hi, I am a second-year Ph.D. student at the <a href='https://www.adelaide.edu.au/aiml/'>Australian Institute for Machine Learning (AIML)</a>, <a href='https://www.adelaide.edu.au/'>Adelaide University</a>, supervised by <a href='http://www.qi-wu.me/'>A/Prof. Qi Wu</a> and <a href='https://people.csiro.au/L/J/ryan-liu'>A/Prof. Jiajun Liu</a>. I am a member of the <a href='https://v3alab.github.io/'>Vision and Visualisation for Autonomous AI Lab (V3A Lab)</a>, where I work on embodied AI, vision-language reasoning, and autonomous agents."
+    - "Hi, I am a second-year Ph.D. student at the <a href='https://www.adelaide.edu.au/aiml/'>Australian Institute for Machine Learning (AIML)</a>, <a href='https://www.adelaide.edu.au/'>Adelaide University</a>, supervised by <a href='http://www.qi-wu.me/'>A/Prof. Qi Wu</a> and <a href='https://people.csiro.au/L/J/ryan-liu'>A/Prof. Jiajun Liu</a>. I am a research student at the <a href='https://www.adelaide.edu.au/aiml/our-key-initiatives/responsible-ai-research-centre'>Responsible AI Research Centre (RAIR)</a> and <a href='https://www.csiro.au/'>CSIRO</a>, and a member of the <a href='https://v3alab.github.io/'>Vision and Visualisation for Autonomous AI Lab (V3A Lab)</a>, where I work on embodied AI, vision-language reasoning, and autonomous agents."
     - "Prior to my Ph.D. studies, I received my Master’s degree from the University of Adelaide, now Adelaide University, where I was mentored by <a href='https://gengzezhou.github.io/'>Dr. Gengze Zhou</a>. Since 2026, I have been focusing on agentic AI for embodied AI tasks under the mentorship of <a href='https://gengzezhou.github.io/'>Dr. Gengze Zhou</a> and <a href='https://sihaoevery.github.io/'>Dr. Sihao Lin</a>. I also collaborate closely with <a href='https://jianzhou0420.github.io/'>Jian Zhou</a>, Zerui Li, and <a href='https://sj-li.com/'>Dr. Shijie Li</a>."
-    - "My research focuses on building explainable and embodied AI systems for autonomous agents that can perceive, reason, learn, and navigate in complex 3D environments. I am particularly interested in evaluating and improving multimodal large language models for 3D understanding, spatial reasoning, lifelong learning, and ultra-long-horizon vision-and-language navigation. Recently, I have been exploring agentic AI frameworks for embodied tasks such as VLN, aiming to integrate perception, reasoning, memory, and decision-making into unified autonomous systems. More broadly, I am dedicated to bridging the gap between simulator-based embodied AI research and real-world robotic applications."
+    - "My research focuses on building explainable and embodied AI systems for autonomous agents that can perceive, reason, learn, and navigate in complex 3D environments. I am particularly interested in evaluating and improving multimodal large language models for 3D understanding, spatial reasoning, lifelong learning, and ultra-long-horizon vision-and-language navigation. Recently, I have been exploring agentic AI frameworks for embodied tasks such as VLN, aiming to integrate perception, reasoning, memory, and decision-making into unified autonomous systems. I am now extending the same loop from navigation to robotic manipulation, where perception, reasoning, and action have to close on contact-rich tasks rather than on waypoints alone. More broadly, I am dedicated to bridging the gap between simulator-based embodied AI research and real-world robotics."
 
 news:
   heading: "News"
@@ -104,20 +105,6 @@ projects:
           url: "https://github.com/billzhao1030/SurveyAtlas"
         - label: "Project"
           url: "SurveyAtlas/"
-    - title: "VLN-MME: Diagnosing MLLMs as Language-guided Visual Navigation Agents"
-      venue: "Annual Meeting of the Association for Computational Linguistics (ACL), 2026"
-      authors: "<strong>Xunyi Zhao</strong>, Gengze Zhou<sup>†</sup>, Qi Wu"
-      note: "<sup>†</sup> Project Lead"
-      image: "assets/projects/vln-mme-tp.png"
-      image_alt: "VLN-MME project thumbnail"
-      placeholder: "VLN-MME"
-      links:
-        - label: "Paper"
-          url: "https://aclanthology.org/2026.acl-long.1300/"
-        - label: "Code"
-          url: "https://github.com/billzhao1030/VLN-MME"
-        - label: "Project"
-          url: "VLN-MME/"
     - title: "Ask When It Pays: Cost-Aware Open-Ended Interaction for Instance Goal Navigation"
       venue: "Preprint, 2026"
       authors: "<strong>Xunyi Zhao</strong>*, Sihao Lin*, Gengze Zhou, Zerui Li, Shijie Li, Wei Tao, Jiajun Liu, Qi Wu"
@@ -132,6 +119,20 @@ projects:
           url: ""
         - label: "Project"
           url: "IVLN/"
+    - title: "VLN-MME: Diagnosing MLLMs as Language-guided Visual Navigation Agents"
+      venue: "Annual Meeting of the Association for Computational Linguistics (ACL), 2026"
+      authors: "<strong>Xunyi Zhao</strong>, Gengze Zhou<sup>†</sup>, Qi Wu"
+      note: "<sup>†</sup> Project Lead"
+      image: "assets/projects/vln-mme-tp.png"
+      image_alt: "VLN-MME project thumbnail"
+      placeholder: "VLN-MME"
+      links:
+        - label: "Paper"
+          url: "https://aclanthology.org/2026.acl-long.1300/"
+        - label: "Code"
+          url: "https://github.com/billzhao1030/VLN-MME"
+        - label: "Project"
+          url: "VLN-MME/"
     - title: "Embodied Agents Take Control: Minimal-Interface Zero-Shot Agents Rival Industrial-Scale Policies in Vision-and-Language Navigation"
       venue: "Preprint, 2026"
       authors: "Jian Zhou*, <strong>Xunyi Zhao</strong>*, Gengze Zhou, Zerui Li, Sihao Lin, Jiajun Liu, Qi Wu"
@@ -152,6 +153,32 @@ projects:
       image: "assets/projects/avatarvln-tp.webp"
       image_alt: "AvatarVLN thumbnail"
       placeholder: "AvatarVLN"
+      links:
+        - label: "Paper"
+          url: ""
+        - label: "Code"
+          url: ""
+        - label: "Project"
+          url: ""
+    - title: "You Only Look Around When Needed: Efficient Vision-and-Language Navigation with On-Demand Spatial Perception"
+      venue: "Preprint, 2026"
+      authors: "Xinyu Yan, Xiangyu Shi, <strong>Xunyi Zhao</strong>, Sihao Lin, Zerui Li, Jiajun Liu, Qi Wu"
+      image: "assets/projects/look-around-when-needed-tp.webp"
+      image_alt: "You Only Look Around When Needed thumbnail"
+      placeholder: "Look Around When Needed"
+      links:
+        - label: "Paper"
+          url: ""
+        - label: "Code"
+          url: ""
+        - label: "Project"
+          url: ""
+    - title: "THEN: Evaluating Embodied Agents through Vision-and-Language Navigation in Persistent Worlds"
+      venue: "Preprint, 2026"
+      authors: "Zerui Li, Sihao Lin, <strong>Xunyi Zhao</strong>, Xinyu Yan, Shijie Li, Anton van den Hengel, Qi Wu"
+      image: "assets/projects/then-tp.webp"
+      image_alt: "THEN thumbnail"
+      placeholder: "THEN"
       links:
         - label: "Paper"
           url: ""
@@ -226,6 +253,22 @@ experience:
   #       role: "Research Intern"
   #       period: "Year - Year"
   #       location: "City, Country"
+  services:
+    heading: "Services"
+    conference:
+      heading: "Conference Reviewer"
+      # a flat `items:` list renders one row of badges; swap in `categories:`
+      # (each with a `label:` and its own `items:`) to group them by field.
+      items:
+        - "ACM MM '26"
+        - "ICLR '27"
+        - "CVPR '27"
+        - "NAACL '27"
+    # journal:
+    #   heading: "Journal Reviewer"
+    #   items:
+    #     - "TPAMI"
+
   teaching:
     heading: "Teaching"
     items:
@@ -238,39 +281,5 @@ experience:
       - role: "Teaching Assistant"
         course: "INFO 2005 - System Design"
         meta: "Adelaide University | Semester 1, 2026"
-
-  # services:
-  #   heading: "Services"
-  #   conference:
-  #     heading: "Conference Reviewer"
-  #     categories:
-  #       - label: "Computer Vision"
-  #         items:
-  #           - "CVPR '24 '25 '26"
-  #           - "ICCV '25"
-  #           - "ECCV '26"
-  #       - label: "Machine Learning"
-  #         items:
-  #           - "NeurIPS '25"
-  #           - "ICLR '25 '26"
-  #       - label: "Natural Language Processing"
-  #         items:
-  #           - "ACL '25"
-  #           - "NAACL '25"
-  #           - "EMNLP '24 '25"
-  #       - label: "Artificial Intelligence"
-  #         items:
-  #           - "AAAI '25"
-  #           - "MM '24"
-  #       - label: "Robotics"
-  #         items:
-  #           - "ICRA '25"
-  #           - "IROS '25"
-  #   journal:
-  #     heading: "Journal Reviewer"
-  #     items:
-  #       - "TPAMI"
-  #       - "TCSVT"
-  #       - "RAL"
 
 footer: "© 2026 Xunyi Zhao. Built with Jekyll and GitHub Pages."

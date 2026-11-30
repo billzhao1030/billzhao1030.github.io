@@ -16,8 +16,26 @@
   {% endif %}
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ data.site.url }}">
-  <meta name="theme-color" content="{{ data.site.theme_color }}">
+  <meta name="theme-color" content="{{ data.site.theme_color }}" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="{{ data.site.theme_color_dark | default: '#0b1220' }}" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+  <script>
+    /* Set the stored theme before first paint so the page never flashes the
+       wrong one, and mark the document as scripted so reveal styles arm. */
+    (function () {
+      var r = document.documentElement;
+      r.classList.add('js');
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t);
+      } catch (e) {}
+      /* Reveal styles hide content until site.js observes it. If that script
+         never arrives, drop the class again so the page is never left blank. */
+      setTimeout(function () {
+        if (!window.__siteReady) r.classList.remove('js');
+      }, 1500);
+    })();
+  </script>
 </head>
 <body>
   {% include site-header.html %}
@@ -32,7 +50,7 @@
           </div>
           <div>
             <h2>{{ data.profile.name }}</h2>
-            <p>{{ data.profile.title }}</p>
+            <p class="role">{{ data.profile.title }}</p>
             <p>{{ data.profile.affiliation }}</p>
             <ul class="contact-list">
               <li class="contact-location">
@@ -53,7 +71,7 @@
       </aside>
 
       <div class="content-column">
-        <section class="about-section" id="about">
+        <section class="about-section" id="about" data-reveal>
           <div class="section-header">
             <h2>{{ data.about.heading }}</h2>
           </div>
@@ -64,7 +82,7 @@
           </div>
         </section>
 
-        <section id="news">
+        <section id="news" data-reveal>
           <div class="section-header">
             <h2>{{ data.news.heading }}</h2>
             {% if data.news.description and data.news.description != empty %}
@@ -72,16 +90,29 @@
             {% endif %}
           </div>
           <ul class="news-list">
-            {% for item in data.news.items %}
+            {% for item in data.news.items limit: 4 %}
             <li class="news-item">
               <span class="date">{{ item.date }}</span>
               <p>{{ item.text }}</p>
             </li>
             {% endfor %}
           </ul>
+          {% if data.news.items.size > 4 %}
+          <details class="collapsible news-more">
+            <summary><span>Earlier news</span></summary>
+            <ul class="news-list">
+              {% for item in data.news.items offset: 4 %}
+              <li class="news-item">
+                <span class="date">{{ item.date }}</span>
+                <p>{{ item.text }}</p>
+              </li>
+              {% endfor %}
+            </ul>
+          </details>
+          {% endif %}
         </section>
 
-        <section id="research">
+        <section id="research" data-reveal>
           <div class="section-header">
             <h2>{{ data.research.heading }}</h2>
             {% if data.research.description and data.research.description != empty %}
@@ -98,7 +129,7 @@
           </div>
         </section>
 
-        <section id="publications">
+        <section id="publications" data-reveal>
           <div class="section-header">
             <h2>{{ data.projects.heading }}</h2>
             {% if data.projects.description and data.projects.description != empty %}
@@ -139,7 +170,7 @@
         </section>
 
         {% if data.software.items and data.software.items != empty %}
-        <section id="projects">
+        <section id="projects" data-reveal>
           <div class="section-header">
             <h2>{{ data.software.heading }}</h2>
             {% if data.software.description and data.software.description != empty %}
@@ -179,6 +210,7 @@
         {% assign professional_items = data.experience.professional.items %}
         {% assign teaching_items = data.experience.teaching.items %}
         {% assign conference_categories = data.experience.services.conference.categories %}
+        {% assign conference_items = data.experience.services.conference.items %}
         {% assign journal_items = data.experience.services.journal.items %}
         {% assign has_professional = false %}
         {% assign has_teaching = false %}
@@ -193,11 +225,14 @@
         {% if conference_categories and conference_categories != empty %}
           {% assign has_conference = true %}
         {% endif %}
+        {% if conference_items and conference_items != empty %}
+          {% assign has_conference = true %}
+        {% endif %}
         {% if journal_items and journal_items != empty %}
           {% assign has_journal = true %}
         {% endif %}
         {% if has_professional or has_teaching or has_conference or has_journal %}
-        <section id="experience">
+        <section id="experience" data-reveal>
           <div class="section-header">
             <h2>{{ data.experience.heading }}</h2>
             {% if data.experience.description and data.experience.description != empty %}
@@ -223,6 +258,43 @@
             </section>
             {% endif %}
 
+            {% if has_conference or has_journal %}
+            <section class="experience-subsection" id="services">
+              <h3>{{ data.experience.services.heading | default: "Services" }}</h3>
+              {% if has_conference %}
+              <div class="service-section">
+                <h4>{{ data.experience.services.conference.heading | default: "Conference Reviewer" }}</h4>
+                {% if conference_items and conference_items != empty %}
+                <div class="service-badges">
+                  {% for item in conference_items %}
+                  <span class="service-badge">{{ item }}</span>
+                  {% endfor %}
+                </div>
+                {% endif %}
+                {% for category in conference_categories %}
+                <div class="service-category">
+                  <span class="category-label">{{ category.label }}</span>
+                  <div class="service-badges">
+                    {% for item in category.items %}
+                    <span class="service-badge">{{ item }}</span>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              {% endif %}
+              {% if has_journal %}
+              <div class="service-section">
+                <h4>{{ data.experience.services.journal.heading | default: "Journal Reviewer" }}</h4>
+                <div class="service-badges">
+                  {% for item in journal_items %}
+                  <span class="service-badge">{{ item }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
+            </section>
+            {% endif %}
             {% if has_teaching %}
             <section class="experience-subsection" id="teaching">
               <details class="collapsible" open>
@@ -249,36 +321,6 @@
             </section>
             {% endif %}
 
-            {% if has_conference or has_journal %}
-            <section class="experience-subsection" id="services">
-              <h3>{{ data.experience.services.heading | default: "Services" }}</h3>
-              {% if has_conference %}
-              <div class="service-section">
-                <h4>{{ data.experience.services.conference.heading | default: "Conference Reviewer" }}</h4>
-                {% for category in conference_categories %}
-                <div class="service-category">
-                  <span class="category-label">{{ category.label }}</span>
-                  <div class="service-badges">
-                    {% for item in category.items %}
-                    <span class="service-badge">{{ item }}</span>
-                    {% endfor %}
-                  </div>
-                </div>
-                {% endfor %}
-              </div>
-              {% endif %}
-              {% if has_journal %}
-              <div class="service-section">
-                <h4>{{ data.experience.services.journal.heading | default: "Journal Reviewer" }}</h4>
-                <div class="service-badges">
-                  {% for item in journal_items %}
-                  <span class="service-badge">{{ item }}</span>
-                  {% endfor %}
-                </div>
-              </div>
-              {% endif %}
-            </section>
-            {% endif %}
           </div>
         </section>
         {% endif %}
@@ -287,5 +329,7 @@
   </main>
 
   {% include site-footer.html %}
+
+  <script src="{{ '/assets/site.js' | relative_url }}" defer></script>
 </body>
 </html>
