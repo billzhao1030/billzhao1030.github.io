@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JustAct — atomic moves for a robot driven by a foundation model</title>
+<meta name="description" content="A foundation model drives a two-armed robot by calling a small library of atomic moves; where the last centimetre matters, a move is a visual servo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230E1116'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%2300D1E8' stroke-width='2.4'/%3E%3Cpath d='M16 4v6M16 22v6' stroke='%23FF2E88' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23FFC400'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i></i></div>
+<div class="backdrop" aria-hidden="true">
+  <div class="wall" id="bgwall"></div>
+  <i class="veil"></i>
+</div>
+<div class="aura" aria-hidden="true"><b class="a1"></b><b class="a2"></b><b class="a3"></b></div>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark"></span>JustAct</a>
+    <div class="links">
+      <a href="#atoms">Atomic moves</a>
+      <a href="#servo">Visual servo</a>
+      <a href="#rollouts">Rollouts</a>
+      <a href="#again">Another way</a>
+      <a href="#libero">LIBERO</a>
+      <a href="#wall">Gallery</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================ hero -->
+<header class="hero" id="top">
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <h1 class="reveal">Just<span class="grad">Act</span></h1>
+    <p class="sub reveal"><em class="m">Atomic moves</em>, a <em class="c">visual servo</em> where it counts</p>
+    <p class="tagline reveal"><span>take</span><span>put</span><span>insert</span><span>regrip</span><span>pour</span><span>knock</span><span>press</span><span>push</span><span>fold</span></p>
+    <p class="lede reveal">A foundation model drives a two-armed robot by naming a few atomic moves.
+      Where the last centimetre matters &mdash; a grasp, an insertion, a hang &mdash; a camera on a wrist leads
+      the hand in, look after look; other moves do not need it. The model says which; the move does the rest.</p>
+    <div class="cta reveal">
+      <a class="pill solid" href="#atoms">The atomic moves <span>&rarr;</span></a>
+      <a class="pill glass" href="#servo">How the eyes lead</a>
+      <span class="pill glass soon" title="coming soon">Paper &middot; soon</span>
+      <span class="pill glass soon" title="coming soon">Code &middot; soon</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============================================================ atoms -->
+<section class="sec" id="atoms">
+  <div class="wrap">
+    <p class="kicker reveal">01 · Atomic moves</p>
+    <h2 class="reveal">A short list of atomic moves.<br><span class="dim">Each one finishes the job itself.</span></h2>
+    <p class="intro reveal">Nothing is trained for the robot. The model names a move and a thing — <code>take #2</code>,
+      <code>put #2 into #6</code> — and the move does the rest: where the jaws close, how far to tip,
+      when to let go. Every number about the hand lives in its body profile, never in a move.</p>
+    <div class="agrid" id="agrid"></div>
+
+    <div class="callrow reveal">
+      <div class="callrow-text">
+        <p class="kicker c">One task, a few moves</p>
+        <h3>The model only names them.</h3>
+        <p>Coin into the piggy bank: three calls. How the coin is pinched, how the other hand takes it by its edge in
+          the air, how it is stood over the slot and let go — all of that is inside the atomic moves.</p>
+      </div>
+      <pre class="mini code" id="idea-calls"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ servo -->
+<section class="sec" id="servo">
+  <div class="wrap">
+    <p class="kicker reveal">02 · Visual servo</p>
+    <h2 class="reveal">Every few ticks, a look.<br><span class="dim">Every look, a correction.</span></h2>
+    <p class="intro reveal">Where a move needs it, the hand is led by a camera, not by a map of the table. A take looks through
+      its own wrist on the way in; when the holding hand cannot see, the free hand brings its camera over and looks
+      for it.</p>
+    <div class="tabs sv-tabs reveal" id="sv-tabs" role="tablist"></div>
+    <div class="svbox reveal">
+      <div class="viewer">
+        <img id="sv-img" alt="a wrist camera on the way in">
+        <div class="sv-hud">
+          <span class="lbl" id="sv-lbl"></span>
+          <span class="read"><b id="sv-tick"></b><b id="sv-across"></b><b id="sv-used" class="u"></b></span>
+        </div>
+        <div class="sv-strip" id="sv-strip"></div>
+        <div class="sv-chartbox" id="sv-chartbox"><span>offset across the jaws, look by look</span><svg class="sv-chart" id="sv-chart" viewBox="0 0 600 70"></svg></div>
+      </div>
+      <div class="sv-side">
+        <h3 id="sv-h"></h3>
+        <ol class="sv-steps" id="sv-steps"></ol>
+        <div class="legend" id="sv-legend"></div>
+        <div class="sv-vid" id="sv-vid" hidden><video muted loop playsinline></video></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ rollouts -->
+<section class="sec" id="rollouts">
+  <div class="wrap">
+    <p class="kicker reveal">03 · Rollouts</p>
+    <h2 class="reveal">The calls on the left.<br><span class="dim">The table on the right.</span></h2>
+    <p class="intro reveal">Real episodes from the RoboDojo simulator, each one the simulator itself judged done. The
+      left side is what the model wrote, line for line; it lights up as the atomic moves carry it out.</p>
+
+    <div class="tabs reveal" id="tabs" role="tablist"></div>
+
+    <div class="stage reveal" id="stage">
+      <div class="pane code-pane">
+        <div class="pane-h">
+          <span class="lights"><i></i><i></i><i></i></span>
+          <span class="file" id="file">task.calls</span>
+          <span class="state" id="state">running</span>
+        </div>
+        <div class="code" id="code"></div>
+      </div>
+      <div class="pane scene-pane">
+        <div class="pane-h">
+          <span class="file">cameras</span>
+          <span class="t" id="clock">0.0 s</span>
+        </div>
+        <div class="screen">
+          <video id="vid" muted playsinline preload="auto"></video>
+          <span class="hud h1">HEAD</span><span class="hud h2">LEFT WRIST</span><span class="hud h3">RIGHT WRIST</span>
+          <div class="stamp" id="stamp"></div>
+        </div>
+        <div class="bar" id="bar"><div class="segs" id="segs"></div><i class="head" id="playhead"></i></div>
+        <div class="ctl">
+          <button id="play" class="ic" aria-label="play / pause">❚❚</button>
+          <span class="speeds" id="speeds"><button data-s="1">1×</button><button data-s="2" class="on">2×</button><button data-s="4">4×</button></span>
+          <span class="note" id="note"></span>
+        </div>
+        <figure class="asked" id="asked">
+          <img id="askimg" alt="the head picture the model was shown for this ask">
+          <figcaption id="askcap">shown to the model</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ another way -->
+<section class="sec" id="again">
+  <div class="wrap">
+    <p class="kicker reveal">04 · Told, it tries another way</p>
+    <h2 class="reveal">A call that cannot be made<br><span class="dim">comes back in words.</span></h2>
+    <p class="intro reveal">Every atomic move ends in a word the model can read — <code>taken</code>, <code>put</code>,
+      <code>missed</code>, <code>no way</code> — and says why. The model looks at the table as it is now and
+      answers again.</p>
+    <div class="again" id="againcards"></div>
+  </div>
+</section>
+
+<!-- ============================================================ libero -->
+<section class="sec" id="libero">
+  <div class="wrap">
+    <p class="kicker reveal">05 · Another robot, the same idea</p>
+    <h2 class="reveal">LIBERO-Pro, one arm.<br><span class="dim">A plan of skills, each led by sight and touch.</span></h2>
+    <p class="intro reveal">On a single Franka arm the model writes a plan of skills; each skill finds its target with
+      the wrist camera before it moves, and when a step fails the model plans again. Every clip here ended in
+      success.</p>
+    <div class="lib" id="lib"></div>
+  </div>
+</section>
+
+<!-- ============================================================ wall -->
+<section class="sec" id="wall">
+  <div class="wrap">
+    <p class="kicker reveal">06 · More rollouts</p>
+    <h2 class="reveal">Many tasks, one short list of moves.</h2>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<footer class="sec cite">
+  <div class="wrap">
+    <p class="credit">All rollouts on this page are our own recordings in the RoboDojo and LIBERO-Pro simulators.</p>
+  </div>
+</footer>
+</main>
+
+<div class="lightbox" id="lightbox" hidden><video controls playsinline></video><button aria-label="close">✕</button></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

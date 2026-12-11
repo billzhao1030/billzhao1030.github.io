@@ -1,0 +1,782 @@
+---
+layout: null
+title: "Atomic Moves, Agentic Hands — v2: off the cube, onto the table"
+excerpt: "Part two. A wave of robot-use agents on RoboDojo keeps making the same four mistakes: the last centimetre rests on a computed coordinate, the loop sits in the slow layer, nothing knows when it is done, and every task gets its own program. JustAct's answer: a few basic atomic moves, with a visual servo where precision counts."
+---
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Atomic Moves, Agentic Hands — v2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root{
+      --bg:#fdfdfb;--ink:#1b1d21;--muted:#6b7280;--faint:#9aa1ab;
+      --line:#e6e7e3;--line-soft:#eeefea;--accent:#2f6f5e;--accent-soft:#eef4f1;
+      --code-bg:#f3f4f0;--warn:#a2543a;--warn-soft:#f6ece7;
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+      font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    .container{max-width:920px;margin:0 auto;padding:0 26px}
+
+    .tabs{display:flex;gap:26px;padding:30px 0 0;font-size:14px}
+    .tabs__link{color:var(--muted);text-decoration:none;letter-spacing:.01em;
+      padding-bottom:3px;border-bottom:1.5px solid transparent;transition:color .15s}
+    .tabs__link:hover{color:var(--ink)}
+    .tabs__link.is-active{color:var(--ink);border-bottom-color:var(--accent)}
+
+    .post-page__header{padding:48px 0 6px}
+    .post-page__date{margin:0 0 12px;font-family:'JetBrains Mono',monospace;font-size:13px;
+      letter-spacing:.06em;color:var(--faint)}
+    .post-page__title{margin:0;font-size:clamp(28px,4.6vw,40px);font-weight:700;
+      letter-spacing:-.022em;line-height:1.14}
+    .readtime{margin:12px 0 0;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint)}
+    .readtime a{color:var(--accent);text-decoration:none;border-bottom:1px solid #cfe0d9}
+
+    /* version label */
+    .ver{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;font-family:'JetBrains Mono',monospace;
+      font-size:12px;letter-spacing:.04em;color:#2c3a35}
+    .ver b{background:var(--accent);color:#fff;font-weight:500;border-radius:20px;padding:2px 10px}
+    .ver span{background:var(--accent-soft);border:1px solid #cfe0d9;border-radius:20px;padding:1px 10px}
+
+    .prose{padding:12px 0 8px}
+    .prose p{margin:0 0 1.2em}
+    .prose strong{font-weight:600;color:#15171a}
+    .prose a{color:var(--accent);text-decoration:none;border-bottom:1px solid #cfe0d9}
+    .prose a:hover{border-bottom-color:var(--accent)}
+
+    .lede{font-size:19px;line-height:1.58;color:#34383d;margin:18px 0 0}
+    .lede em{color:#1d2b26;font-style:normal;font-weight:600}
+
+    .prose h2{font-size:clamp(22px,3.2vw,28px);font-weight:700;letter-spacing:-.015em;line-height:1.2;
+      margin:2em 0 .25em;padding-top:1.3em;border-top:1px solid var(--line)}
+    .prose h2 + p{color:#41454b;margin-bottom:0}
+
+    .cap{font-size:14px;line-height:1.5;color:#6b7078;text-align:center;max-width:640px;margin:.1em auto 1.5em}
+    .prose p.cap{margin:.6em auto 1.4em}
+
+    /* "what comes next" strip */
+    .versions{display:flex;flex-wrap:wrap;gap:10px;margin:1.6em 0 0;padding:12px 14px;border:1px solid var(--line);
+      border-radius:10px;background:#fff;font-size:14px;line-height:1.5;color:var(--muted)}
+    .versions .v{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:0}
+    .versions .v i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:12px;border-radius:20px;padding:1px 9px;white-space:nowrap}
+    .versions .v.now i{background:var(--accent);color:#fff}
+    .versions .v.next i{border:1px dashed var(--faint);color:var(--muted)}
+    .versions .v.now{color:var(--ink)}
+
+    /* videos */
+    .vid{display:block;width:100%;margin:1.3em 0 0;border-radius:10px;border:1px solid var(--line);background:#eceee9}
+    .vid.narrow{max-width:520px;margin-left:auto;margin-right:auto}
+    .vgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:1.3em 0 0}
+    .vgrid figure{margin:0;min-width:0}
+    .vgrid video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#eceee9;display:block}
+    .vgrid figcaption{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);text-align:center;margin-top:3px}
+    @media(max-width:760px){.vgrid{grid-template-columns:repeat(4,1fr)}}
+    @media(max-width:480px){.vgrid{grid-template-columns:repeat(3,1fr)}}
+
+    /* links into the interactive demos on the project page */
+    .demos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1.3em 0 .6em}
+    .prose a.demo{display:block;border:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:10px;
+      background:#fff;overflow:hidden;color:var(--ink);transition:border-color .15s,transform .15s}
+    .prose a.demo:hover{border-color:var(--accent);transform:translateY(-1px)}
+    .demo img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eceee9;border-bottom:1px solid var(--line-soft)}
+    .demo span{display:block;padding:9px 12px 11px;font-size:14.5px;font-weight:600}
+    @media(max-width:640px){.demos{grid-template-columns:1fr}.demo img{aspect-ratio:2/1}}
+
+    /* the one diagram */
+    svg.fig{width:100%;height:auto;max-width:800px;display:block;margin:1.3em auto .5em}
+    .fig text{font-family:'Inter',system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+    .fig .t{font-weight:600}
+    .fig .dim{fill:var(--muted);font-size:11.5px}
+    .fig .mono{font-family:'JetBrains Mono',monospace;font-size:11.5px;fill:#4b5058}
+    .fig .box{fill:#ffffff;stroke:#c9cbc4;stroke-width:1.2}
+    .fig .accent{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+    .fig .at{fill:var(--accent);font-weight:600}
+    .fig .ghostA{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:5 4}
+    .fig .edge{stroke:#8b9096;stroke-width:1.4;fill:none;marker-end:url(#bl-m)}
+    .fig .edgeA{stroke:var(--accent);stroke-width:1.6;fill:none;marker-end:url(#bl-a)}
+    .fig .edgeAd{stroke:var(--accent);stroke-width:1.6;fill:none;stroke-dasharray:6 5;marker-end:url(#bl-a)}
+    .figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .m-only{display:none}
+    @media(max-width:600px){.figscroll svg.fig{min-width:600px}.m-only{display:inline}}
+
+    details.fold{margin:2em 0 1.4em;border:1px solid var(--line);border-radius:8px;background:#fbfbf8}
+    details.fold summary{cursor:pointer;padding:10px 16px;font-size:13px;color:var(--muted);
+      font-weight:500;user-select:none;list-style-position:inside}
+    details.fold summary:hover{color:var(--ink)}
+    details.fold[open] summary{border-bottom:1px solid var(--line-soft)}
+    .refs{margin-top:10px;padding:4px 18px 2px}
+    .refs__item{position:relative;padding-left:2.9em;margin:0 0 .6em;font-size:13.5px;line-height:1.55;color:#41454b}
+    .refs__n{position:absolute;left:0;top:0;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--faint)}
+    .refs__item em{font-style:italic;color:#5c6066}
+    .refs a{color:var(--accent);border-bottom:1px solid #cfe0d9}
+
+    .footer{margin-top:44px;padding:24px 0 60px;border-top:1px solid var(--line);
+      font-size:13px;color:var(--faint);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+    .post-comments{margin-top:36px}
+
+    @media(max-width:600px){ body{font-size:16px} .container{padding:0 16px} .lede{font-size:17.5px} }
+
+    /* added for v2 */
+    .tbl{overflow-x:auto;margin:1.2em 0 .4em;border:1px solid var(--line);border-radius:10px;background:#fff}
+    .tbl table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.45;min-width:720px}
+    .tbl th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.03em;color:var(--muted);background:#f7f7f3;
+      padding:8px 12px;border-bottom:1px solid var(--line)}
+    .tbl td{padding:8px 12px;border-top:1px solid var(--line-soft);vertical-align:top;color:#33373c}
+    .tbl td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+    .tbl td small{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:400;color:var(--faint)}
+    .tbl tr.us td{background:var(--accent-soft)}
+    .bad{color:var(--warn)}
+    .prose h3{font-size:18px;font-weight:650;margin:1.6em 0 .4em;letter-spacing:-.01em}
+    .mistake{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;color:var(--warn);
+      background:var(--warn-soft);border-radius:20px;padding:1px 10px;margin:0 0 6px;letter-spacing:.03em}
+    .rule{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;color:#fff;
+      background:var(--accent);border-radius:20px;padding:1px 10px;margin:0 0 6px;letter-spacing:.03em}
+    blockquote.ev{margin:1em 0 1.2em;padding:10px 16px;border-left:3px solid var(--warn);background:#fbf7f4;
+      border-radius:0 8px 8px 0;font-size:15px;line-height:1.6;color:#41454b}
+    blockquote.ev b{color:var(--ink);font-weight:600}
+    .agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1.3em 0 0}
+    .agrid figure{margin:0;min-width:0}
+    .agrid video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#eceee9;display:block}
+    .agrid figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:4px}
+    .agrid figcaption b{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--ink);font-size:13px;margin-right:4px}
+    @media(max-width:640px){.agrid{grid-template-columns:repeat(2,1fr)}}
+    .looks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1.3em 0 0}
+    .looks figure{margin:0}
+    .looks img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+    .looks figcaption{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);text-align:center;margin-top:3px}
+    @media(max-width:640px){.looks{grid-template-columns:repeat(2,1fr)}}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1.3em 0 0}
+    .two video{width:100%;border-radius:10px;border:1px solid var(--line);background:#eceee9;display:block}
+    @media(max-width:640px){.two{grid-template-columns:1fr}}
+    .chat{margin:1.2em 0;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;line-height:1.55;overflow:hidden}
+    .chat .row{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:10px 14px;border-top:1px solid var(--line-soft)}
+    .chat .row:first-child{border-top:0}
+    .chat .who{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint);padding-top:2px}
+    .chat code{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--code-bg);border-radius:4px;padding:1px 5px}
+    .chat .row.no .who{color:var(--warn)}
+    .chat .row.yes .who{color:var(--accent)}
+    ol.rules{padding-left:1.3em;margin:.6em 0 1.2em}
+    ol.rules li{margin:.55em 0}
+    ol.rules li b{font-weight:600}
+    /* v2 rework: pictures and diagrams */
+    .rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1.4em 0 0}
+    .ggrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:1.2em 0 0}
+    .rgrid figure,.ggrid figure{margin:0;min-width:0}
+    .rgrid video,.ggrid video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#eceee9;display:block}
+    .rgrid figcaption,.ggrid figcaption{font-size:12.5px;line-height:1.3;color:var(--muted);margin-top:4px}
+    @media(max-width:700px){.rgrid{grid-template-columns:repeat(2,1fr)}.ggrid{grid-template-columns:repeat(2,1fr)}}
+    .fig .panel{fill:#fff;stroke:var(--line);stroke-width:1.2}
+    .fig .accentp{fill:#f6faf8;stroke:var(--accent);stroke-width:1.4}
+    .fig .warn{fill:var(--warn);font-weight:600}
+    .fig .s{font-size:12px}
+    .fig .bad-line{fill:none;stroke:var(--warn);stroke-width:1.4;stroke-dasharray:5 4}
+    .fig .ghost{fill:#fbfbf8;stroke:#c9cbc4;stroke-width:1.2;stroke-dasharray:5 4}
+    .fig .edgeD{stroke:#9aa1ab;stroke-width:1.2;fill:none;stroke-dasharray:4 4;marker-end:url(#bl-m)}
+    .fig .edgeW{stroke:var(--warn);stroke-width:1.6;fill:none;marker-end:url(#bl-w)}
+    .fig .warnbox{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.2}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:1.2em 0 1em}
+    .stat{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px 12px}
+    .stat p{margin:0}
+    .stat .k{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.04em;color:var(--warn);text-transform:uppercase}
+    .stat .n{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:4px 0 4px;color:var(--ink)}
+    .stat .c{font-size:13.5px;line-height:1.45;color:var(--muted)}
+    @media(max-width:600px){.stats{grid-template-columns:1fr}}
+    ul.rules{list-style:none;padding:0;margin:.8em 0 1em;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 18px;font-size:15px}
+    ul.rules li{padding-left:16px;position:relative}
+    ul.rules li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+    ul.rules b{font-weight:600}
+    .strips{display:flex;flex-direction:column;gap:6px;margin:1em 0}
+    .strip{display:grid;grid-template-columns:78px repeat(4,1fr);gap:6px;align-items:center}
+    .strip .lab{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);text-align:right;padding-right:4px}
+    .strip img{width:100%;border-radius:6px;border:1px solid var(--line);display:block}
+    .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:.8em 0 0}
+    .pair figure{margin:0}
+    .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+    .row3 img{width:100%;border-radius:6px;border:1px solid var(--line);display:block}
+    .pair figcaption{font-size:13.5px;line-height:1.45;color:var(--muted);margin-top:6px}
+    .pair figcaption b{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--ink)}
+    @media(max-width:640px){.pair{grid-template-columns:1fr}.strip{grid-template-columns:54px repeat(4,1fr)}}
+    .told{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0}
+    .told figure{margin:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+    .told img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;display:block;border-bottom:1px solid var(--line-soft)}
+    .told figcaption{padding:8px 12px 10px;font-size:13.5px;line-height:1.45}
+    .told figcaption b{display:block;margin-bottom:4px}
+    .told .no,.told .yes{display:block;padding-left:18px;position:relative;margin:3px 0;color:#41454b}
+    .told .no::before{content:"✕";position:absolute;left:0;color:var(--warn);font-weight:700}
+    .told .yes::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+    @media(max-width:640px){.told{grid-template-columns:1fr}}
+    .prose h3{font-size:18px;margin:1.6em 0 .4em}
+    .pcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .4em}
+    .pcard{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px 14px 10px}
+    .pcard p{margin:0}
+    .pcard .v{font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--accent)}
+    .pcard .w{font-size:14px;font-weight:600;margin:2px 0 4px;color:var(--ink)}
+    .pcard .f{font-size:13px;line-height:1.45;color:var(--muted)}
+    @media(max-width:640px){.pcards{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <nav class="tabs">
+      <a class="tabs__link" href="../../index.html">Home</a>
+      <a class="tabs__link is-active" href="../">Blog</a>
+    </nav>
+
+    <article class="post-page">
+      <header class="post-page__header">
+        <p class="post-page__date">2026-12-11</p>
+        <p class="ver"><b>v2</b><span>off the cube, onto the table</span></p>
+        <h1 class="post-page__title">Atomic Moves, Agentic Hands</h1>
+        <p class="readtime">Xunyi Zhao · ~8 min read · <a href="../../JustAct/">project page</a> · <a href="../atomic-skills-and-an-agent/">v1: the 3×3</a></p>
+      </header>
+
+      <div class="prose">
+
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+          <marker id="bl-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b9096"/></marker>
+          <marker id="bl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f5e"/></marker>
+          <marker id="bl-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a2543a"/></marker>
+        </defs></svg>
+
+        <p class="lede">
+          Last time, two hands solved a Rubik's cube with moves that always came home to one grip, and
+          <em>the agent never saw a finger</em>. Now the same idea leaves the cube: a foundation model names a few atomic
+          moves — take, put, insert, pour — and where a move needs precision — a grasp, an insertion — it becomes a <em>visual servo</em> that a wrist camera leads onto the thing. Where it does not, it does not. This is <a href="../../JustAct/">JustAct</a> [22].
+        </p>
+
+        <div class="rgrid">
+          <figure><video src="../../JustAct/assets/blog/agent-1209-robodojo-generalization-444.mp4" poster="../../JustAct/assets/blog/agent-1209-robodojo-generalization-444.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Arrange the largest number</figcaption></figure>
+          <figure><video src="../../JustAct/assets/blog/agent-1209-robodojo-open-144.mp4" poster="../../JustAct/assets/blog/agent-1209-robodojo-open-144.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Solve the equation</figcaption></figure>
+          <figure><video src="../../JustAct/assets/blog/agent-1209-robodojo-generalization-594.mp4" poster="../../JustAct/assets/blog/agent-1209-robodojo-generalization-594.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Stack the blocks</figcaption></figure>
+          <figure><video src="../../JustAct/assets/blog/push-jt-1209c-robodojo-generalization-96.mp4" poster="../../JustAct/assets/blog/push-jt-1209c-robodojo-generalization-96.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Push the T</figcaption></figure>
+          <figure><video src="../../JustAct/assets/blog/coin-model-g-1210-robodojo-precision-294.mp4" poster="../../JustAct/assets/blog/coin-model-g-1210-robodojo-precision-294.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Coin into the piggy bank</figcaption></figure>
+          <figure><video src="../../JustAct/assets/blog/xylo-model3-1211-robodojo-precision-245.mp4" poster="../../JustAct/assets/blog/xylo-model3-1211-robodojo-precision-245.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Play the xylophone</figcaption></figure>
+          <figure><video src="../../JustAct/assets/blog/agent-1210-robodojo-generalization-494.mp4" poster="../../JustAct/assets/blog/agent-1210-robodojo-generalization-494.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Nesting dolls by size</figcaption></figure>
+          <figure><video src="../../JustAct/assets/blog/tubes-model-e-1210-robodojo-precision-144.mp4" poster="../../JustAct/assets/blog/tubes-model-e-1210-robodojo-precision-144.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Test tubes into the rack</figcaption></figure>
+          <figure><video src="../../JustAct/assets/blog/pour-loop3-1211-robodojo-precision-194.mp4" poster="../../JustAct/assets/blog/pour-loop3-1211-robodojo-precision-194.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Pour the balls into the vase</figcaption></figure>
+          <figure><video src="../../JustAct/assets/blog/agent-1210-robodojo-generalization-44.mp4" poster="../../JustAct/assets/blog/agent-1210-robodojo-generalization-44.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Stack the bowls</figcaption></figure>
+          <figure><video src="../../JustAct/assets/blog/agent-1210-robodojo-long-horizon-194.mp4" poster="../../JustAct/assets/blog/agent-1210-robodojo-long-horizon-194.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Tic-tac-toe</figcaption></figure>
+          <figure><video src="../../JustAct/assets/blog/plug-model-l46d-1211-robodojo-precision-96.mp4" poster="../../JustAct/assets/blog/plug-model-l46d-1211-robodojo-precision-96.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Plug in the charger</figcaption></figure>
+        </div>
+        <p class="cap">Twelve RoboDojo tasks, each a model naming atomic moves (push-T: the push move called on its own). Head camera, 2×.</p>
+
+        <h2>Who brings the last centimetre?</h2>
+        <p>In the past few weeks a wave of robot-use-agent papers reported RoboDojo numbers, and a string of new agents went up on its leaderboard. They answer one question in four ways.</p>
+
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 500" role="img" aria-label="Four answers to who brings the hand the last centimetre: compute a coordinate and go there; make the model the loop; write a program per task; or an atomic move that closes its own loop on the wrist image and reports back.">
+          <!-- panel 1 -->
+          <rect x="2" y="2" width="392" height="236" rx="12" class="panel"/>
+          <text x="20" y="30" class="t">① Compute a point, then go there</text>
+          <rect x="18" y="60" width="78" height="44" rx="8" class="box"/><text x="57" y="80" text-anchor="middle">model</text><text x="57" y="96" text-anchor="middle" class="dim">a pixel</text>
+          <path class="edge" d="M96,82 H112"/>
+          <rect x="112" y="60" width="86" height="44" rx="8" class="box"/><text x="155" y="80" text-anchor="middle">depth +</text><text x="155" y="96" text-anchor="middle">calibration</text>
+          <path class="edge" d="M198,82 H214"/>
+          <rect x="214" y="60" width="74" height="44" rx="8" class="box"/><text x="251" y="80" text-anchor="middle">planner</text><text x="251" y="96" text-anchor="middle" class="dim">a pose</text>
+          <path class="edge" d="M288,82 H304"/>
+          <rect x="304" y="60" width="72" height="44" rx="8" class="box"/><text x="340" y="87" text-anchor="middle">hand</text>
+          <path d="M340,104 V140 H57 V104" class="bad-line"/>
+          <text x="198" y="160" text-anchor="middle" class="warn">✕ nothing compares the hand with the thing</text>
+          <text x="20" y="206" class="dim">JustRUA · HexaShell · RoboHarness-RL · SOLVE</text>
+          <text x="20" y="224" class="warn s">every error in the chain reaches the fingers</text>
+          <!-- panel 2 -->
+          <rect x="406" y="2" width="392" height="236" rx="12" class="panel"/>
+          <text x="424" y="30" class="t">② The model is the loop</text>
+          <rect x="440" y="62" width="96" height="44" rx="8" class="box"/><text x="488" y="89" text-anchor="middle">model</text>
+          <rect x="660" y="62" width="96" height="44" rx="8" class="box"/><text x="708" y="89" text-anchor="middle">robot</text>
+          <path class="edge" d="M536,74 C 580,50 616,50 660,74"/>
+          <text x="598" y="48" text-anchor="middle" class="dim">move 2 cm</text>
+          <path class="edge" d="M660,96 C 616,120 580,120 536,96"/>
+          <text x="598" y="132" text-anchor="middle" class="dim">a picture</text>
+          <text x="598" y="166" text-anchor="middle" class="warn">seconds per turn · many turns an episode</text>
+          <text x="424" y="206" class="dim">WAA · OpenRUA · KARD's local agent</text>
+          <text x="424" y="224" class="warn s">slow, and a metric guess at every step</text>
+          <!-- panel 3 -->
+          <rect x="2" y="262" width="392" height="236" rx="12" class="panel"/>
+          <text x="20" y="290" class="t">③ A program per task</text>
+          <text x="30" y="330" class="dim">task 1</text><path class="edge" d="M80,326 H112"/><rect x="112" y="310" width="250" height="28" rx="6" class="box"/><text x="237" y="329" text-anchor="middle" class="mono">program_1.py + guide_1.md</text>
+          <text x="30" y="368" class="dim">task 2</text><path class="edge" d="M80,364 H112"/><rect x="112" y="348" width="250" height="28" rx="6" class="box"/><text x="237" y="367" text-anchor="middle" class="mono">program_2.py + tuned thresholds</text>
+          <text x="237" y="394" text-anchor="middle" class="dim">⋮</text>
+          <text x="24" y="420" class="dim">task 54</text><path class="edge" d="M80,416 H112"/><rect x="112" y="400" width="250" height="28" rx="6" class="box"/><text x="237" y="419" text-anchor="middle" class="mono">program_54.py</text>
+          <text x="20" y="466" class="dim">X-Harness · Harness² · the starred leaderboard agents</text>
+          <text x="20" y="484" class="warn s">nothing carries over to the next task</text>
+          <!-- panel 4 -->
+          <rect x="406" y="262" width="392" height="236" rx="12" class="panel accentp"/>
+          <text x="424" y="290" class="t at">④ An atomic move (JustAct)</text>
+          <rect x="424" y="320" width="82" height="44" rx="8" class="box"/><text x="465" y="347" text-anchor="middle">model</text>
+          <path class="edgeA" d="M506,330 H560"/><text x="533" y="322" text-anchor="middle" class="mono">take(3)</text>
+          <rect x="560" y="306" width="222" height="96" rx="10" class="accent"/>
+          <text x="671" y="326" text-anchor="middle" class="at">take</text>
+          <rect x="574" y="338" width="78" height="30" rx="6" class="box"/><text x="613" y="358" text-anchor="middle" class="s">wrist look</text>
+          <rect x="690" y="338" width="78" height="30" rx="6" class="box"/><text x="729" y="358" text-anchor="middle" class="s">correct</text>
+          <path class="edgeA" d="M652,346 H690"/><path class="edgeA" d="M729,368 C 729,392 613,392 613,370"/>
+          <text x="671" y="398" text-anchor="middle" class="dim s">look after look, until the event</text>
+          <path class="edgeA" d="M560,386 H506"/><text x="533" y="420" text-anchor="middle" class="mono">"taken"</text>
+          <text x="424" y="466" class="dim">basic moves, shared by every task</text>
+          <text x="424" y="484" class="at s">the model says which; the move does the rest</text>
+        </svg></div>
+
+        <details class="fold"><summary>The new papers, one line each</summary>
+        <div class="tbl"><table>
+          <tr><th>System</th><th>What the model produces</th><th>Where the last centimetre comes from</th><th>What carries over</th></tr>
+          <tr><td>X-Harness<small>2611.34778</small></td><td>Python policy code per task, evolved on training episodes</td><td>A frozen VLA given a sub-goal, or planner primitives</td><td>A shared tool bank; code per task</td></tr>
+          <tr><td>Harness²<small>2611.41846</small></td><td>An outer agent builds an inner harness per task</td><td>Wrist keypoint nets + a guarded visual servo, trained per task and object</td><td>A method note</td></tr>
+          <tr><td>KARD<small>2612.01893</small></td><td>Short Python programs, turn by turn</td><td>Depth lifting, then a VLM making small corrections</td><td>A per-task skill</td></tr>
+          <tr><td>SOLVE<small>2611.34750</small></td><td>Sparse keyposes</td><td>Triangulation + cuRobo</td><td>A guide per task</td></tr>
+          <tr><td>UniCraft<small>2611.26376</small></td><td>Programs over a shared skill repository</td><td>Depth into a metric frame; no servo</td><td>Shared skills</td></tr>
+          <tr><td>JustRUA<small>2611.16009</small></td><td>An end-effector world pose</td><td>Monocular depth, cuRobo, looking again as it goes</td><td>Nothing</td></tr>
+          <tr><td>HexaShell v3<small>2610.23479</small></td><td>One Python cell per turn</td><td><code>goto</code> to a measured pose, IK</td><td>Per-task Markdown skills</td></tr>
+          <tr><td>Boundary-aware<small>2611.32238</small></td><td>Parks the gripper above</td><td>A fine-tuned π0.5</td><td>The contact policy</td></tr>
+          <tr><td>RoboLive<small>2612.15093</small></td><td>Up to five motion blocks</td><td>A fast servo to a target from the VLM's attention</td><td>The blocks</td></tr>
+          <tr><td>Contact Harness<small>2611.29377</small></td><td>One displacement at a time</td><td>A force loop per command; alignment by the VLM</td><td>Prompts</td></tr>
+        </table></div>
+        </details>
+
+        <h2>Four mistakes, in their own numbers</h2>
+        <div class="stats">
+          <div class="stat"><p class="k">① computed coordinates</p><p class="n">95.2% → 3.6%</p><p class="c">Harness²'s key insertion with and without its trained wrist localizers. The precision was never in the agent. [3]</p></div>
+          <div class="stat"><p class="k">② the loop in the slow layer</p><p class="n">103 turns</p><p class="c">median model turns per episode for OpenRUA; WAA ≈ 31 calls and 150 s. [15, 14]</p></div>
+          <div class="stat"><p class="k">③ not knowing when it's done</p><p class="n">82.1%</p><p class="c">of Claude Code's failed episodes end with "task complete" (RUIBench). [11]</p></div>
+          <div class="stat"><p class="k">④ a program per task</p><p class="n">289 · 7,231</p><p class="c">task-specific skills and experience entries one leaderboard agent loads (Mibot-RUA). [21]</p></div>
+        </div>
+        <p>
+          The last one is no longer my reading: RoboDojo now has agent-track rules, and <em>every</em>
+          recently added agent carries an asterisk — per-task skills, programs routed by task name, guides per
+          task, thresholds tuned on evaluation replays. The site's words: "not fully compliant official Agent Track
+          results" [21].
+        </p>
+
+        <h2>Inside one atomic move: take</h2>
+        <p>Not every move needs eyes all the way. The ones where the last centimetre matters do; this is how <code>take</code> works.</p>
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 300" role="img" aria-label="Inside an atomic move: the head camera gives a coarse box; the hand travels above the thing; then a loop of wrist look, offset from the jaw line, and correction runs every frame until the event; the move returns an outcome and a reason to the model. Every number about the hand comes from a body profile measured once per robot.">
+          <rect x="10" y="70" width="120" height="58" rx="9" class="box"/><text x="70" y="94" text-anchor="middle" class="t">head camera</text><text x="70" y="112" text-anchor="middle" class="dim">a coarse box</text>
+          <path class="edge" d="M130,99 H160"/><path class="edge" d="M52,36 V70"/>
+          <rect x="160" y="70" width="120" height="58" rx="9" class="box"/><text x="220" y="94" text-anchor="middle" class="t">travel</text><text x="220" y="112" text-anchor="middle" class="dim">above the thing</text>
+          <path class="edgeA" d="M280,99 H310"/>
+          <rect x="310" y="30" width="300" height="138" rx="12" class="accent"/>
+          <text x="460" y="52" text-anchor="middle" class="at">the servo · look after look</text>
+          <rect x="326" y="70" width="80" height="40" rx="7" class="box"/><text x="366" y="95" text-anchor="middle">wrist look</text>
+          <rect x="420" y="70" width="80" height="40" rx="7" class="box"/><text x="460" y="88" text-anchor="middle">offset</text><text x="460" y="103" text-anchor="middle" class="dim">from jaw line</text>
+          <rect x="514" y="70" width="80" height="40" rx="7" class="box"/><text x="554" y="95" text-anchor="middle">correct</text>
+          <path class="edgeA" d="M406,90 H420"/><path class="edgeA" d="M500,90 H514"/>
+          <path class="edgeA" d="M554,110 C 554,146 366,146 366,112"/>
+          <text x="460" y="160" text-anchor="middle" class="dim">until the event</text>
+          <path class="edgeA" d="M610,99 H640"/>
+          <rect x="640" y="70" width="150" height="58" rx="9" class="box"/><text x="715" y="94" text-anchor="middle" class="t">the event?</text><text x="715" y="112" text-anchor="middle" class="dim">lifted · set down · in</text>
+          <rect x="10" y="4" width="84" height="32" rx="8" class="box"/><text x="52" y="25" text-anchor="middle" class="t">model</text><path class="edgeA" d="M715,70 V20 H96"/><text x="405" y="14" text-anchor="middle" class="mono">"taken"  or  "missed / no way" + why</text>
+          <rect x="160" y="208" width="630" height="62" rx="10" class="ghost"/>
+          <text x="475" y="232" text-anchor="middle" class="t">body profile</text>
+          <text x="475" y="252" text-anchor="middle" class="dim">jaw width, camera mount, reach, speeds — measured once per robot, each number with its source</text>
+          <path class="edgeD" d="M220,208 V130"/><path class="edgeD" d="M460,208 V170"/><path class="edgeD" d="M715,208 V130"/>
+        </svg></div>
+        <ul class="rules">
+          <li><b>Few and shared</b> — a small set of basic moves, the same code for every task.</li>
+          <li><b>Eyes where they count</b> — where precision matters, the wrist image brings the hand in; elsewhere, no servo is needed.</li>
+          <li><b>Stops on the event, says why</b> — <code>taken</code>, <code>missed</code>, <code>no way</code>.</li>
+          <li><b>No "if this robot"</b> — every number about a hand lives in its body profile.</li>
+          <li><b>Practised on other layouts</b> — never on the test ones.</li>
+        </ul>
+
+        <h2>The basic atomic moves</h2>
+        <p>The ones that exist today. The set is growing; more moves, with whole episodes, are on the <a href="../../JustAct/">JustAct project page</a> [22].</p>
+        <div class="agrid">
+          <figure><video src="../../JustAct/assets/atom/take.mp4" poster="../../JustAct/assets/atom/take.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>take</b></figcaption></figure>
+          <figure><video src="../../JustAct/assets/atom/put.mp4" poster="../../JustAct/assets/atom/put.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>put</b></figcaption></figure>
+          <figure><video src="../../JustAct/assets/atom/insert.mp4" poster="../../JustAct/assets/atom/insert.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>insert</b></figcaption></figure>
+          <figure><video src="../../JustAct/assets/atom/regrip.mp4" poster="../../JustAct/assets/atom/regrip.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>regrip</b></figcaption></figure>
+          <figure><video src="../../JustAct/assets/atom/pour.mp4" poster="../../JustAct/assets/atom/pour.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>pour</b></figcaption></figure>
+          <figure><video src="../../JustAct/assets/atom/knock.mp4" poster="../../JustAct/assets/atom/knock.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>knock</b></figcaption></figure>
+          <figure><video src="../../JustAct/assets/atom/press.mp4" poster="../../JustAct/assets/atom/press.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>press</b></figcaption></figure>
+          <figure><video src="../../JustAct/assets/atom/push.mp4" poster="../../JustAct/assets/atom/push.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>push</b></figcaption></figure>
+          <figure><video src="../../JustAct/assets/atom/fold.mp4" poster="../../JustAct/assets/atom/fold.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>fold</b></figcaption></figure>
+          <figure><video src="../../JustAct/assets/atom/sweep.mp4" poster="../../JustAct/assets/atom/sweep.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>sweep</b></figcaption></figure>
+          <figure><video src="../../JustAct/assets/atom/chase.mp4" poster="../../JustAct/assets/atom/chase.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>chase</b></figcaption></figure>
+        </div>
+
+        <h2>Look after look</h2>
+        <p>What the wrist camera sees inside <code>take</code>, on four different things. The dashed line is where the jaws meet; each look moves the thing onto it.</p>
+        <div class="strips">
+          <div class="strip"><span class="lab">block</span><img src="../../JustAct/assets/servo/take0-0.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take0-2.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take0-4.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take0-5.jpg" alt="" loading="lazy"></div>
+          <div class="strip"><span class="lab">coin</span><img src="../../JustAct/assets/servo/take3-0.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take3-2.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take3-3.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take3-4.jpg" alt="" loading="lazy"></div>
+          <div class="strip"><span class="lab">mallet</span><img src="../../JustAct/assets/servo/take4-0.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take4-2.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take4-3.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take4-4.jpg" alt="" loading="lazy"></div>
+          <div class="strip"><span class="lab">test tube</span><img src="../../JustAct/assets/servo/take5-0.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take5-2.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take5-4.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take5-5.jpg" alt="" loading="lazy"></div>
+          <div class="strip"><span class="lab">bottle</span><img src="../../JustAct/assets/servo/take1-0.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take1-4.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take1-8.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/take1-11.jpg" alt="" loading="lazy"></div>
+        </div>
+        <p>The same idea beyond a grasp:</p>
+        <div class="pair">
+          <figure><div class="row3"><img src="../../JustAct/assets/servo/hang-0.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/hang-1.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/hang-2.jpg" alt="" loading="lazy"></div><figcaption><b>hang</b> — the hand shows the mug to the other wrist camera; the handle hole it <span style="color:#2f9e44">sees</span> replaces the one it <span style="color:#d6336c">thought</span>.</figcaption></figure>
+          <figure><div class="row3"><img src="../../JustAct/assets/servo/plug-0.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/plug-1.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/servo/plug-2.jpg" alt="" loading="lazy"></div><figcaption><b>insert</b> — the holding hand can't see the socket, so the other hand's camera looks down and leads it in.</figcaption></figure>
+        </div>
+
+        <h2>Told in words, it tries another way</h2>
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 150" role="img" aria-label="The model calls a move; the move refuses or misses and says why in words; the model answers with new calls.">
+          <rect x="20" y="46" width="120" height="50" rx="9" class="box"/><text x="80" y="76" text-anchor="middle" class="t">model</text>
+          <path class="edge" d="M140,62 H300"/><text x="220" y="54" text-anchor="middle" class="mono">put(1, at=…)</text>
+          <rect x="300" y="46" width="160" height="50" rx="9" class="accent"/><text x="380" y="70" text-anchor="middle" class="at">the move</text><text x="380" y="87" text-anchor="middle" class="dim">checks before it acts</text>
+          <path class="edgeW" d="M460,71 H560"/>
+          <rect x="560" y="34" width="220" height="74" rx="9" class="warnbox"/><text x="670" y="58" text-anchor="middle" class="warn">no way</text><text x="670" y="78" text-anchor="middle" class="dim">"the right hand cannot reach</text><text x="670" y="94" text-anchor="middle" class="dim">that place; the left hand can"</text>
+          <path class="edgeW" d="M670,108 V132 H80 V96"/><text x="380" y="146" text-anchor="middle" class="dim">the model reads the reason and answers with new calls — no retry code per task</text>
+        </svg></div>
+        <div class="told">
+          <figure><img src="../../JustAct/assets/ep/agent-1210-robodojo-generalization-494.jpg" alt="Nesting dolls" loading="lazy"><figcaption><b>Nesting dolls</b><span class="no">put → <i>no way</i>: the right hand can't reach that spot; the left can.</span><span class="yes">Parks the doll in the middle; the left hand takes it from there.</span></figcaption></figure>
+          <figure><img src="../../JustAct/assets/ep/xylo-model3-1211-robodojo-precision-246.jpg" alt="Xylophone" loading="lazy" onerror="this.src='../../JustAct/assets/blog/xylo-model3-1211-robodojo-precision-245.jpg'"><figcaption><b>Xylophone</b><span class="no">knock → <i>no way</i>: held like this, the mallet can't reach the first key.</span><span class="yes">Sets it down and takes it again, held another way.</span></figcaption></figure>
+          <figure><img src="../../JustAct/assets/ep/plug-model-l44b-1210-robodojo-precision-94.jpg" alt="Charger" loading="lazy"><figcaption><b>Charger</b><span class="no">insert → <i>no end said</i>: that pixel isn't on an end of the charger.</span><span class="yes">Points at the free end; the plug goes in.</span></figcaption></figure>
+        </div>
+
+        <h2>One layer at a time</h2>
+        <p>None of this came in one piece. The moves were honed step by step: first one arm on a simple table, then two arms on a hard one, then everything taken down and rebuilt from the bottom with what had been learned.</p>
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 300" role="img" aria-label="How the moves grew. First one arm on a simple table, the first atoms. Then two arms on a hard benchmark, practice rounds; a round that changed many things at once went backwards, so one change at a time. Then everything rebuilt from the bottom, a layer at a time: body, world, move, take and put, the eyes all the way in, a model naming the calls, putting into things, then insert, pour, knock and hang.">
+          <rect x="20" y="20" width="240" height="98" rx="10" class="box"/>
+          <text x="140" y="42" text-anchor="middle" class="dim">first</text>
+          <text x="140" y="62" text-anchor="middle" class="t">one arm, a simple table</text>
+          <text x="140" y="84" text-anchor="middle" class="dim">the first atoms</text>
+          <text x="140" y="102" text-anchor="middle" class="dim">a hand reached straight for a point</text>
+          <rect x="280" y="20" width="240" height="98" rx="10" class="box"/>
+          <text x="400" y="42" text-anchor="middle" class="dim">then</text>
+          <text x="400" y="62" text-anchor="middle" class="t">two arms, a hard benchmark</text>
+          <text x="400" y="84" text-anchor="middle" class="dim">atoms over an adapter per robot</text>
+          <text x="400" y="102" text-anchor="middle" class="dim">practice rounds, practice layouts</text>
+          <rect x="540" y="20" width="240" height="98" rx="10" class="accent"/>
+          <text x="660" y="42" text-anchor="middle" class="dim">then</text>
+          <text x="660" y="62" text-anchor="middle" class="at">rebuilt from the bottom</text>
+          <text x="660" y="84" text-anchor="middle" class="dim">old code kept read-only</text>
+          <text x="660" y="102" text-anchor="middle" class="dim">every lesson carried over</text>
+          <path class="edge" d="M260,69 H280"/><path class="edgeA" d="M520,69 H540"/>
+          <rect x="250" y="134" width="300" height="40" rx="8" class="warnbox"/>
+          <text x="400" y="151" text-anchor="middle" class="s">a round that changed many things at once</text>
+          <text x="400" y="166" text-anchor="middle" class="warn s">went backwards → one change at a time</text>
+          <path class="edgeW" d="M400,118 V134"/>
+          <line x1="40" y1="222" x2="760" y2="222" stroke="#8b9096" stroke-width="1.2"/>
+          <path class="edgeA" d="M660,118 V190 H40 V216"/>
+          <circle cx="70" cy="222" r="5" fill="#2f6f5e"/>
+          <text x="70" y="246" text-anchor="middle" class="t s">body</text>
+          <text x="70" y="264" text-anchor="middle" class="dim">calibrated</text>
+          <circle cx="164" cy="222" r="5" fill="#2f6f5e"/>
+          <text x="164" y="246" text-anchor="middle" class="t s">world</text>
+          <text x="164" y="264" text-anchor="middle" class="dim">boxes, eyes</text>
+          <circle cx="258" cy="222" r="5" fill="#2f6f5e"/>
+          <text x="258" y="246" text-anchor="middle" class="t s">move</text>
+          <text x="258" y="264" text-anchor="middle" class="dim">travel, straight</text>
+          <circle cx="352" cy="222" r="5" fill="#2f6f5e"/>
+          <text x="352" y="246" text-anchor="middle" class="t s">take · put</text>
+          <text x="352" y="264" text-anchor="middle" class="dim">first atoms</text>
+          <circle cx="446" cy="222" r="5" fill="#2f6f5e"/>
+          <text x="446" y="246" text-anchor="middle" class="t s">one servo</text>
+          <text x="446" y="264" text-anchor="middle" class="dim">eyes lead in</text>
+          <circle cx="540" cy="222" r="5" fill="#2f6f5e"/>
+          <text x="540" y="246" text-anchor="middle" class="t s">a model</text>
+          <text x="540" y="264" text-anchor="middle" class="dim">names the calls</text>
+          <circle cx="634" cy="222" r="5" fill="#2f6f5e"/>
+          <text x="634" y="246" text-anchor="middle" class="t s">put into</text>
+          <text x="634" y="264" text-anchor="middle" class="dim">plug from above</text>
+          <circle cx="728" cy="222" r="5" fill="#2f6f5e"/>
+          <text x="728" y="246" text-anchor="middle" class="t s">insert · pour</text>
+          <text x="728" y="264" text-anchor="middle" class="dim">knock · hang</text>
+          <text x="400" y="290" text-anchor="middle" class="dim">each step a checkpoint; a layer starts only when the one below has passed its drill</text>
+          </svg></div>
+        <p class="cap">The rebuild went bottom up, a layer at a time. Earlier code is kept as checkpoints and never imported again — what is needed is copied over and read as it is copied.</p>
+        <h2>Each layer earns the next</h2>
+        <p>The moves stand on three layers that know nothing about tasks. Each has its own drill in the simulator, and a fault is fixed in the layer it lives in — never patched in the layer above.</p>
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 400" role="img" aria-label="Five layers, bottom up: body, world, move, atoms, plan. Each with what it does and the drill that accepts it.">
+          <text x="200" y="22" text-anchor="middle" class="dim">what it does</text>
+          <text x="590" y="22" text-anchor="middle" class="dim">what accepts it</text>
+          <rect x="20" y="34" width="100" height="60" rx="9" class="box"/>
+          <text x="70" y="69" text-anchor="middle" class="t">plan</text>
+          <rect x="132" y="34" width="340" height="60" rx="9" class="panel"/>
+          <text x="302" y="60" text-anchor="middle" class="s">the model names moves and things,</text>
+          <text x="302" y="77" text-anchor="middle" class="s">and reads what they say back</text>
+          <rect x="484" y="34" width="296" height="60" rx="9" class="ghost"/>
+          <text x="632" y="69" text-anchor="middle" class="dim">a model's calls on practice layouts</text>
+          <rect x="20" y="104" width="100" height="60" rx="9" class="accent"/>
+          <text x="70" y="139" text-anchor="middle" class="at">atoms</text>
+          <rect x="132" y="104" width="340" height="60" rx="9" class="panel"/>
+          <text x="302" y="130" text-anchor="middle" class="s">take, put, insert, pour, knock, …</text>
+          <text x="302" y="147" text-anchor="middle" class="s">the only place a choice is made</text>
+          <rect x="484" y="104" width="296" height="60" rx="9" class="ghost"/>
+          <text x="632" y="139" text-anchor="middle" class="dim">each atom's drill; every run filmed</text>
+          <rect x="20" y="174" width="100" height="60" rx="9" class="box"/>
+          <text x="70" y="209" text-anchor="middle" class="t">move</text>
+          <rect x="132" y="174" width="340" height="60" rx="9" class="panel"/>
+          <text x="302" y="200" text-anchor="middle" class="s">travel: checked, then followed</text>
+          <text x="302" y="217" text-anchor="middle" class="s">straight: a few mm a tick, in and out</text>
+          <rect x="484" y="174" width="296" height="60" rx="9" class="ghost"/>
+          <text x="632" y="200" text-anchor="middle" class="dim">paths judged on film by written rules</text>
+          <text x="632" y="217" text-anchor="middle" class="dim">(the pain bars below)</text>
+          <rect x="20" y="244" width="100" height="60" rx="9" class="box"/>
+          <text x="70" y="279" text-anchor="middle" class="t">world</text>
+          <rect x="132" y="244" width="340" height="60" rx="9" class="panel"/>
+          <text x="302" y="270" text-anchor="middle" class="s">names → coarse boxes from the head</text>
+          <text x="302" y="287" text-anchor="middle" class="s">→ a wrist look → precise boxes</text>
+          <rect x="484" y="244" width="296" height="60" rx="9" class="ghost"/>
+          <text x="632" y="270" text-anchor="middle" class="dim">boxes against the simulator's truth</text>
+          <text x="632" y="287" text-anchor="middle" class="dim">(the truth only judges, never steers)</text>
+          <rect x="20" y="314" width="100" height="60" rx="9" class="box"/>
+          <text x="70" y="349" text-anchor="middle" class="t">body</text>
+          <rect x="132" y="314" width="340" height="60" rx="9" class="panel"/>
+          <text x="302" y="340" text-anchor="middle" class="s">the arm as balls from its own meshes,</text>
+          <text x="302" y="357" text-anchor="middle" class="s">IK, the cameras, the touch signal</text>
+          <rect x="484" y="314" width="296" height="60" rx="9" class="ghost"/>
+          <text x="632" y="340" text-anchor="middle" class="dim">one calibration command;</text>
+          <text x="632" y="357" text-anchor="middle" class="dim">a new robot gets a new profile</text>
+          </svg></div>
+        <p class="cap">Built from the bottom: each layer was accepted by its own drill before the next was built on it.</p>
+        <h2>How it practises: a coding agent, raised like a child</h2>
+        <p>The one who changes the moves is a coding agent. Treat it like a child learning a skill: it practises, it is shown what went wrong, and it changes something — but what it may change is set by a parent, and every lesson is written down. Self-improvement, step by step, not a search over task programs.</p>
+        <div class="figscroll"><svg class="fig" viewBox="0 -14 800 484" role="img" aria-label="The practice loop. 1 one change, written first. 2 tried on a few scenes. 3 a practice round, every run filmed. 4 watch the films. 5 judge by written rules. 6 which layer? A fault of a layer is fixed there; a one-off failure goes to the open problems. 7 proof: unit tests, a merge checked to change nothing. 8 an untouched practice layout; worse means undo. 9 keep: a checkpoint tag and a lesson in the lesson book. Rules from the parent below.">
+          <rect x="20" y="20" width="232" height="70" rx="9" class="box"/>
+          <text x="136.0" y="42" text-anchor="middle" class="t s">① one change, written first</text>
+          <text x="136.0" y="60" text-anchor="middle" class="dim">what it is and why;</text>
+          <text x="136.0" y="75" text-anchor="middle" class="dim">nothing else moves with it</text>
+          <rect x="284" y="20" width="232" height="70" rx="9" class="box"/>
+          <text x="400.0" y="42" text-anchor="middle" class="t s">② a few scenes first</text>
+          <text x="400.0" y="60" text-anchor="middle" class="dim">does the mechanism work at all,</text>
+          <text x="400.0" y="75" text-anchor="middle" class="dim">before a whole round</text>
+          <rect x="548" y="20" width="232" height="70" rx="9" class="box"/>
+          <text x="664.0" y="42" text-anchor="middle" class="t s">③ a practice round</text>
+          <text x="664.0" y="60" text-anchor="middle" class="dim">every task, practice layouts only,</text>
+          <text x="664.0" y="75" text-anchor="middle" class="dim">every run filmed</text>
+          <rect x="548" y="130" width="232" height="70" rx="9" class="box"/>
+          <text x="664.0" y="152" text-anchor="middle" class="t s">④ watch the films</text>
+          <text x="664.0" y="170" text-anchor="middle" class="dim">what else moved? did it rest</text>
+          <text x="664.0" y="185" text-anchor="middle" class="dim">before letting go?</text>
+          <rect x="284" y="130" width="232" height="70" rx="9" class="box"/>
+          <text x="400.0" y="152" text-anchor="middle" class="t s">⑤ judge by written rules</text>
+          <text x="400.0" y="170" text-anchor="middle" class="dim">good and bad, like pain —</text>
+          <text x="400.0" y="185" text-anchor="middle" class="dim">not a score alone</text>
+          <rect x="20" y="130" width="232" height="70" rx="9" class="box"/>
+          <text x="136.0" y="152" text-anchor="middle" class="t s">⑥ which layer is it?</text>
+          <text x="136.0" y="170" text-anchor="middle" class="dim">body · world · move</text>
+          <text x="136.0" y="185" text-anchor="middle" class="dim">atom · plan</text>
+          <rect x="20" y="240" width="108" height="76" rx="9" class="accent"/>
+          <text x="74.0" y="262" text-anchor="middle" class="at s">fix it there</text>
+          <text x="74.0" y="280" text-anchor="middle" class="dim">in that layer;</text>
+          <text x="74.0" y="295" text-anchor="middle" class="dim">no patch above</text>
+          <rect x="144" y="240" width="108" height="76" rx="9" class="ghost"/>
+          <text x="198.0" y="262" text-anchor="middle" class="t s">a one-off</text>
+          <text x="198.0" y="280" text-anchor="middle" class="dim">→ open problems,</text>
+          <text x="198.0" y="295" text-anchor="middle" class="dim">no code</text>
+          <rect x="284" y="240" width="232" height="70" rx="9" class="box"/>
+          <text x="400.0" y="262" text-anchor="middle" class="t s">⑦ prove it</text>
+          <text x="400.0" y="280" text-anchor="middle" class="dim">unit tests; a merge must</text>
+          <text x="400.0" y="295" text-anchor="middle" class="dim">change nothing, checked offline</text>
+          <rect x="548" y="240" width="232" height="70" rx="9" class="box"/>
+          <text x="664.0" y="262" text-anchor="middle" class="t s">⑧ an untouched layout</text>
+          <text x="664.0" y="280" text-anchor="middle" class="dim">a held-out practice layout;</text>
+          <text x="664.0" y="295" text-anchor="middle" class="dim">worse → undo the change</text>
+          <rect x="548" y="340" width="232" height="70" rx="9" class="accent"/>
+          <text x="664.0" y="362" text-anchor="middle" class="at s">⑨ keep it</text>
+          <text x="664.0" y="380" text-anchor="middle" class="dim">a checkpoint tag, and a lesson:</text>
+          <text x="664.0" y="395" text-anchor="middle" class="dim">learned where, verified where</text>
+          <path class="edgeA" d="M252,55 H284"/><path class="edgeA" d="M516,55 H548"/><path class="edgeA" d="M664,90 V130"/>
+          <path class="edgeA" d="M548,165 H516"/><path class="edgeA" d="M284,165 H252"/>
+          <path class="edgeA" d="M74,200 V240"/><path class="edgeD" d="M198,200 V240"/>
+          <path class="edgeA" d="M128,316 V330 H400 V310"/><path class="edgeA" d="M516,275 H548"/><path class="edgeA" d="M664,310 V340"/>
+          <path class="edgeA" d="M780,375 H790 V10 H136 V20"/>
+          <text x="460" y="8" text-anchor="middle" class="dim">next change</text>
+          <rect x="20" y="340" width="496" height="70" rx="10" class="warnbox"/>
+          <text x="268" y="362" text-anchor="middle" class="warn s">rules from the parent</text>
+          <text x="268" y="381" text-anchor="middle" class="s">no code for one task · no number tuned from episodes</text>
+          <text x="268" y="398" text-anchor="middle" class="s">never the test layouts · one change at a time</text>
+          <text x="400" y="448" text-anchor="middle" class="dim">a number may only come from calibration, the eyes' measured error, the task's own standard, or a closed loop</text>
+          </svg></div>
+        <p class="cap">The lessons go into one book — the 「learned」 page on the project site — each with where it was learned and where it was verified. The rules are what make the loop honest: the starred leaderboard entries learned too, but into code for one task.</p>
+        <h2>Safety: the moves feel pain, and do not twitch</h2>
+        <p>The model only names moves and things; it never sends a joint or a pose. Whatever it says, three guards stand between its words and the motors — and each one answers in words when it stops.</p>
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 380" role="img" aria-label="Three guards. Before it goes: each planned path is felt for pain; a way that hurts is passed over for one that does not; if no arm can go at all, the move does not move and says no way. On the way in: bands, not hair triggers. At the end: arrived means truly there; a straight line stops on a touch; a put rests before it lets go.">
+          <rect x="340" y="6" width="120" height="36" rx="8" class="box"/>
+          <text x="400" y="29" text-anchor="middle" class="mono">model: take(3)</text>
+          <path class="edge" d="M400,42 V60 H140 V72"/><path class="edge" d="M400,42 V72"/><path class="edge" d="M400,60 H660 V72"/>
+          <rect x="20" y="72" width="240" height="196" rx="12" class="panel"/>
+          <text x="140" y="96" text-anchor="middle" class="t">① before it goes</text>
+          <text x="140" y="114" text-anchor="middle" class="dim">does the path hurt?</text>
+          <text x="34" y="140" text-anchor="start" class="s">· a long detour</text>
+          <text x="34" y="160" text-anchor="start" class="s">· the wrist twisted past need</text>
+          <text x="34" y="180" text-anchor="start" class="s">· a joint turning back on itself</text>
+          <text x="34" y="200" text-anchor="start" class="s">· the hand lifted high over its way</text>
+          <text x="34" y="220" text-anchor="start" class="s">· the joints turning for nothing</text>
+          <text x="140" y="258" text-anchor="middle" class="dim">a way that does not hurt comes first</text>
+          <path class="edgeW" d="M140,268 V292"/>
+          <rect x="40" y="292" width="200" height="40" rx="8" class="warnbox"/>
+          <text x="140" y="317" text-anchor="middle" class="warn mono">no joints  ·  no path  ·  no way</text>
+          <rect x="280" y="72" width="240" height="196" rx="12" class="panel accentp"/>
+          <text x="400" y="96" text-anchor="middle" class="t at">② on the way in</text>
+          <text x="400" y="114" text-anchor="middle" class="dim">bands, not hair triggers</text>
+          <text x="294" y="140" text-anchor="start" class="s">· far off the line: line up first</text>
+          <text x="294" y="160" text-anchor="start" class="s">· a look must agree with the one before</text>
+          <text x="294" y="180" text-anchor="start" class="s">· the eyes move the hand no farther</text>
+          <text x="294" y="200" text-anchor="start" class="s">· than the box may be wrong</text>
+          <text x="294" y="220" text-anchor="start" class="s">· not seeing changes nothing</text>
+          <text x="400" y="258" text-anchor="middle" class="dim">one bad frame never moves the hand</text>
+          <path class="edgeW" d="M400,268 V292"/>
+          <rect x="300" y="292" width="200" height="40" rx="8" class="warnbox"/>
+          <text x="400" y="317" text-anchor="middle" class="warn mono">blocked  ·  pushed</text>
+          <rect x="540" y="72" width="240" height="196" rx="12" class="panel"/>
+          <text x="660" y="96" text-anchor="middle" class="t">③ at the end</text>
+          <text x="660" y="114" text-anchor="middle" class="dim">feel it, then let go</text>
+          <text x="554" y="140" text-anchor="start" class="s">· arrived means truly there</text>
+          <text x="554" y="160" text-anchor="start" class="s">· a straight line stops on a touch</text>
+          <text x="554" y="180" text-anchor="start" class="s">· a put rests before it lets go</text>
+          <text x="554" y="200" text-anchor="start" class="s">· the jaws closed on nothing: said</text>
+          <text x="554" y="220" text-anchor="start" class="s">· came down onto nothing: said</text>
+          <text x="660" y="258" text-anchor="middle" class="dim">no letting go in the air</text>
+          <path class="edgeW" d="M660,268 V292"/>
+          <rect x="560" y="292" width="200" height="40" rx="8" class="warnbox"/>
+          <text x="660" y="317" text-anchor="middle" class="warn mono">touched  ·  missed  ·  no touch</text>
+          <text x="400" y="362" text-anchor="middle" class="dim">each guard stops with a word the model can read; the bars and bands are written in one place, never in a task</text>
+          </svg></div>
+        <p class="cap">A wrong word from the model becomes a refusal with a reason, not a twisted wrist or a knocked-over cup.</p>
+        <h3>Pain, from the films</h3>
+        <div class="pair">
+          <figure><div class="row3"><img src="../../JustAct/assets/blog/hurt-0.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/blog/hurt-1.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/blog/hurt-2.jpg" alt="" loading="lazy"></div><figcaption><b>a way that hurts</b> — to reach a ring, the only joints left took the arm high up and round, the wrist twisting far more than it needed, on a path many times the straight line. The arm, asked only whether it could go, went. This is the case the pain bars were written for.</figcaption></figure>
+          <figure><div class="row3"><img src="../../JustAct/assets/blog/bump-0.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/blog/bump-1.jpg" alt="" loading="lazy"><img src="../../JustAct/assets/blog/bump-2.jpg" alt="" loading="lazy"></div><figcaption><b>bumped</b> — on its way to the piggy bank the arm pushed the bank itself; the joints fell behind the path, the move stopped and said <code>bumped</code>. Films like this led to a rule of travel: the target itself is kept clear of on the way, like everything else.</figcaption></figure>
+        </div>
+        <p style="margin-top:1.1em">Both films are from the move layer's own drill. Neither was fixed in a task: the first became the pain bars every move now checks, the second a rule of travel.</p>
+        <h3>No twitching: the eyes, look by look</h3>
+        <div class="figscroll"><svg class="fig" viewBox="0 0 800 260" role="img" aria-label="Offset across the jaws, look by look, for three real takes: a xylophone mallet, a coin, a test tube. A small band either side: outside it the hand lines up first, inside it goes in. Hollow points are looks not believed, which do not move the hand.">
+          <rect x="80" y="108.0" width="460" height="102.0" fill="#e3efe9" stroke="#2f6f5e" stroke-dasharray="4 3"/>
+          
+          
+          
+          
+          <line x1="80" y1="159.0" x2="540" y2="159.0" stroke="#8b9096" stroke-width="1"/>
+          <text x="310" y="228" text-anchor="middle" class="at s">inside the band: go in, correcting as it goes</text>
+          <text x="310" y="250" text-anchor="middle" class="dim">look by look →</text>
+          <text x="40" y="30" text-anchor="start" class="dim">off the jaw line</text>
+          <polyline fill="none" stroke="#c0533a" stroke-width="1.6" points="110,65.5 192,63.8 274,128.4 356,138.6 438,152.2"/>
+          <circle cx="110" cy="65.5" r="4.5" fill="#fff" stroke="#c0533a" stroke-width="1.6"/>
+          <circle cx="192" cy="63.8" r="4.5" fill="#c0533a" stroke="#c0533a" stroke-width="1.6"/>
+          <circle cx="274" cy="128.4" r="4.5" fill="#c0533a" stroke="#c0533a" stroke-width="1.6"/>
+          <circle cx="356" cy="138.6" r="4.5" fill="#c0533a" stroke="#c0533a" stroke-width="1.6"/>
+          <circle cx="438" cy="152.2" r="4.5" fill="#c0533a" stroke="#c0533a" stroke-width="1.6"/>
+          <line x1="580" y1="70" x2="604" y2="70" stroke="#c0533a" stroke-width="2"/>
+          <text x="614" y="74" text-anchor="start" class="s">xylophone mallet</text>
+          <polyline fill="none" stroke="#2f6f5e" stroke-width="1.6" points="110,204.9 192,191.3 274,176.0 356,170.9 438,169.2"/>
+          <circle cx="110" cy="204.9" r="4.5" fill="#2f6f5e" stroke="#2f6f5e" stroke-width="1.6"/>
+          <circle cx="192" cy="191.3" r="4.5" fill="#fff" stroke="#2f6f5e" stroke-width="1.6"/>
+          <circle cx="274" cy="176.0" r="4.5" fill="#fff" stroke="#2f6f5e" stroke-width="1.6"/>
+          <circle cx="356" cy="170.9" r="4.5" fill="#2f6f5e" stroke="#2f6f5e" stroke-width="1.6"/>
+          <circle cx="438" cy="169.2" r="4.5" fill="#2f6f5e" stroke="#2f6f5e" stroke-width="1.6"/>
+          <line x1="580" y1="96" x2="604" y2="96" stroke="#2f6f5e" stroke-width="2"/>
+          <text x="614" y="100" text-anchor="start" class="s">coin</text>
+          <polyline fill="none" stroke="#5a63c9" stroke-width="1.6" points="110,138.6 192,148.8 274,157.3 356,164.1 438,164.1 520,160.7"/>
+          <circle cx="110" cy="138.6" r="4.5" fill="#5a63c9" stroke="#5a63c9" stroke-width="1.6"/>
+          <circle cx="192" cy="148.8" r="4.5" fill="#5a63c9" stroke="#5a63c9" stroke-width="1.6"/>
+          <circle cx="274" cy="157.3" r="4.5" fill="#5a63c9" stroke="#5a63c9" stroke-width="1.6"/>
+          <circle cx="356" cy="164.1" r="4.5" fill="#5a63c9" stroke="#5a63c9" stroke-width="1.6"/>
+          <circle cx="438" cy="164.1" r="4.5" fill="#5a63c9" stroke="#5a63c9" stroke-width="1.6"/>
+          <circle cx="520" cy="160.7" r="4.5" fill="#5a63c9" stroke="#5a63c9" stroke-width="1.6"/>
+          <line x1="580" y1="122" x2="604" y2="122" stroke="#5a63c9" stroke-width="2"/>
+          <text x="614" y="126" text-anchor="start" class="s">test tube</text>
+          <circle cx="592" cy="160" r="4.5" fill="#fff" stroke="#6b7078" stroke-width="1.6"/>
+          <text x="604" y="164" text-anchor="start" class="dim">a look not believed: the hand</text>
+          <text x="604" y="179" text-anchor="start" class="dim">stays with the last good one</text>
+          </svg></div>
+        <p class="cap">Three real takes from the project page's visual-servo panel. The mallet starts outside the band and lines up before going in; the coin's two middle looks are not used and change nothing; the test tube stays inside the band the whole way.</p>
+
+        <h2>Back to the cube</h2>
+        <p>In v1 the interface between planner and hands was a grip every move came home to. Here it is a move that comes home <em>with a reason</em>. The model never decides where a finger goes; the moves never see the plan.</p>
+
+        <h2>More tasks</h2>
+        <div class="ggrid">
+          <figure><video src="../../JustAct/assets/gal/g-fold-k21-robodojo-generalization-170.mp4" poster="../../JustAct/assets/gal/g-fold-k21-robodojo-generalization-170.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Fold the jacket</figcaption></figure>
+          <figure><video src="../../JustAct/assets/gal/g-conveyor-h26-robodojo-memory-94.mp4" poster="../../JustAct/assets/gal/g-conveyor-h26-robodojo-memory-94.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Pick the twin off the belt</figcaption></figure>
+          <figure><video src="../../JustAct/assets/gal/g-put-agent-1210-robodojo-long-horizon-144.mp4" poster="../../JustAct/assets/gal/g-put-agent-1210-robodojo-long-horizon-144.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Bottles into the dustbin</figcaption></figure>
+          <figure><video src="../../JustAct/assets/gal/g-press-p2-robodojo-memory-246.mp4" poster="../../JustAct/assets/gal/g-press-p2-robodojo-memory-246.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Press by number</figcaption></figure>
+          <figure><video src="../../JustAct/assets/gal/g-put-sweep-model2-1210-robodojo-generalization-294.mp4" poster="../../JustAct/assets/gal/g-put-sweep-model2-1210-robodojo-generalization-294.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Clear into the dustpan</figcaption></figure>
+          <figure><video src="../../JustAct/assets/gal/g-align-a5-robodojo-open-44.mp4" poster="../../JustAct/assets/gal/g-align-a5-robodojo-open-44.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Align the blocks</figcaption></figure>
+          <figure><video src="../../JustAct/assets/gal/g-put-agent-1210-robodojo-memory-294.mp4" poster="../../JustAct/assets/gal/g-put-agent-1210-robodojo-memory-294.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Imitate the sorting</figcaption></figure>
+          <figure><video src="../../JustAct/assets/gal/g-pour-q38-robodojo-generalization-320.mp4" poster="../../JustAct/assets/gal/g-pour-q38-robodojo-generalization-320.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Pour the drink</figcaption></figure>
+          <figure><video src="../../JustAct/assets/gal/g-put-agent-1209-robodojo-open-244.mp4" poster="../../JustAct/assets/gal/g-put-agent-1209-robodojo-open-244.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Classify by language</figcaption></figure>
+          <figure><video src="../../JustAct/assets/gal/g-put-agent-1210-robodojo-memory-44.mp4" poster="../../JustAct/assets/gal/g-put-agent-1210-robodojo-memory-44.jpg" autoplay muted loop playsinline preload="none"></video><figcaption>Cover the blocks</figcaption></figure>
+        </div>
+        <p class="cap">All recorded in the RoboDojo simulator, successful episodes only. More on the <a href="../../JustAct/">project page</a>.</p>
+
+        <details class="fold"><summary>References</summary>
+        <div class="refs">
+          <p class="refs__item"><span class="refs__n">[1]</span> Democratizing robot-use agents: a unified harness with open models (uni-robot-agent). arXiv:<a href="https://arxiv.org/abs/2611.01560">2611.01560</a>.</p>
+          <p class="refs__item"><span class="refs__n">[2]</span> Y. Lai, J. Zhong et al., <em>Toward Agentic Robotics: A Large-Scale Study of Harness Design for Robot-Use Agents</em> (X-Harness). arXiv:<a href="https://arxiv.org/abs/2611.34778">2611.34778</a>.</p>
+          <p class="refs__item"><span class="refs__n">[3]</span> Z. Li et al., <em>Harness²: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation</em>. arXiv:<a href="https://arxiv.org/abs/2611.41846">2611.41846</a>.</p>
+          <p class="refs__item"><span class="refs__n">[4]</span> <em>KnowinAgent-for-RoboDojo Technical Report</em> (KARD). arXiv:<a href="https://arxiv.org/abs/2612.01893">2612.01893</a>.</p>
+          <p class="refs__item"><span class="refs__n">[5]</span> Z. Wang, Y. Yang, L. Zhou, <em>Alignment Drives Reuse: Learning Generalizable Robot-Use Agents from Heterogeneous Experience</em> (UniCraft). arXiv:<a href="https://arxiv.org/abs/2611.26376">2611.26376</a>.</p>
+          <p class="refs__item"><span class="refs__n">[6]</span> Z. Wang et al., <em>JustRUA: A Controlled Study of GPT-6 Robot-Use Agents</em>. arXiv:<a href="https://arxiv.org/abs/2611.16009">2611.16009</a>.</p>
+          <p class="refs__item"><span class="refs__n">[7]</span> <em>HexaShell: A Universal Harness for Robot Coding Agents in Simulation and the Real World</em>, v3. arXiv:<a href="https://arxiv.org/abs/2610.23479">2610.23479</a>.</p>
+          <p class="refs__item"><span class="refs__n">[8]</span> K. Fang et al., <em>Boundary-Aware Policy Learning for Agent-Orchestrated Robot Manipulation</em>. arXiv:<a href="https://arxiv.org/abs/2611.32238">2611.32238</a>.</p>
+          <p class="refs__item"><span class="refs__n">[9]</span> B. Li et al., <em>RoboLive: Real-Time Robot Manipulation with VLMs through Latent Grounding</em>. arXiv:<a href="https://arxiv.org/abs/2612.15093">2612.15093</a>.</p>
+          <p class="refs__item"><span class="refs__n">[10]</span> S. Shan et al., <em>Contact Harness: Enabling VLM Agents to Perform Contact-Rich Manipulation</em>. arXiv:<a href="https://arxiv.org/abs/2611.29377">2611.29377</a>.</p>
+          <p class="refs__item"><span class="refs__n">[11]</span> Y. Chen et al., <em>RUIBench: What Makes a Good Robot-Use Interface?</em> arXiv:<a href="https://arxiv.org/abs/2611.31115">2611.31115</a>.</p>
+          <p class="refs__item"><span class="refs__n">[12]</span> B. Zhang et al., <em>e2RUA: Evaluating and Evolving Vision-Language Robot-Use Agents</em>. arXiv:<a href="https://arxiv.org/abs/2612.10501">2612.10501</a>.</p>
+          <p class="refs__item"><span class="refs__n">[13]</span> L. Li et al., <em>RoboHarness-RL: Agentic RL for VLM-Based Robot Manipulation</em>. arXiv:<a href="https://arxiv.org/abs/2611.32016">2611.32016</a>.</p>
+          <p class="refs__item"><span class="refs__n">[14]</span> Zhang et al., World Action Agent (WAA). arXiv:<a href="https://arxiv.org/abs/2609.29964">2609.29964</a>.</p>
+          <p class="refs__item"><span class="refs__n">[15]</span> Chu et al., OpenRUA. arXiv:<a href="https://arxiv.org/abs/2610.02459">2610.02459</a>.</p>
+          <p class="refs__item"><span class="refs__n">[16]</span> RoboRSI. arXiv:<a href="https://arxiv.org/abs/2610.12424">2610.12424</a>.</p>
+          <p class="refs__item"><span class="refs__n">[17]</span> An unexpected robot policy: early evaluations of GPT-6 Astra on RoboDojo and beyond. arXiv:<a href="https://arxiv.org/abs/2609.24170">2609.24170</a>.</p>
+          <p class="refs__item"><span class="refs__n">[18]</span> ReSkill. arXiv:<a href="https://arxiv.org/abs/2611.10510">2611.10510</a>.</p>
+          <p class="refs__item"><span class="refs__n">[19]</span> S. Hutchinson, G. D. Hager, P. I. Corke, "A tutorial on visual servo control," <em>IEEE Trans. Robotics and Automation</em> 12(5), 1996.</p>
+          <p class="refs__item"><span class="refs__n">[20]</span> M. Dalal et al., Plan-Seq-Learn. ICLR 2024. arXiv:<a href="https://arxiv.org/abs/2405.01534">2405.01534</a>.</p>
+          <p class="refs__item"><span class="refs__n">[21]</span> RoboDojo leaderboard, agent track: News and the per-entry rule-deviation notes, as of 2026-12-10. <a href="https://robodojo-benchmark.com/leaderboard">robodojo-benchmark.com/leaderboard</a>.</p>
+          <p class="refs__item"><span class="refs__n">[22]</span> JustAct. Project page, 2026. <a href="https://billzhao1030.github.io/JustAct/">billzhao1030.github.io/JustAct</a>.</p>
+        
+        </div>
+        </details>
+
+        <p style="margin-top:1.6em">
+          <a href="../">&larr; Back to blog</a> &nbsp;·&nbsp; <a href="../../JustAct/">Project page</a> &nbsp;·&nbsp; <a href="../atomic-skills-and-an-agent/">v1: the 3×3</a>
+        </p>
+      </div>
+
+      <section class="post-comments">
+        <script src="https://giscus.app/client.js"
+                data-repo="jianzhou0420/jianzhou0420.github.io"
+                data-repo-id="R_kgDOKGTs0g"
+                data-category="Comments"
+                data-category-id="DIC_kwDOKGTs0s4DBBIZ"
+                data-mapping="pathname"
+                data-strict="0"
+                data-reactions-enabled="1"
+                data-emit-metadata="0"
+                data-input-position="bottom"
+                data-theme="light"
+                data-lang="en"
+                data-loading="lazy"
+                crossorigin="anonymous"
+                async>
+        </script>
+      </section>
+    </article>
+
+    <footer class="footer">&copy; Xunyi Zhao</footer>
+  </main>
+<script>
+/* Looping clips: fetch each short clip once into memory (no re-fetch on every loop) and only play the ones on screen,
+   so a dozen loops never hold the browser's connections while a long video is playing. */
+(() => {
+  const clips = [...document.querySelectorAll("video[autoplay]")];
+  const vis = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.play().catch(() => {}); } else { e.target.pause(); }
+  }), { rootMargin: "200px" });
+  clips.forEach(v => {
+    const src = v.getAttribute("src");
+    v.removeAttribute("autoplay"); v.pause(); v.preload = "none";
+    if (!src) return;
+    fetch(src).then(r => r.ok ? r.blob() : null).then(b => {
+      if (b && b.size < 4e6) { v.src = URL.createObjectURL(b); }
+      vis.observe(v);
+    }).catch(() => vis.observe(v));
+  });
+  /* while a video with controls is playing, the looping clips wait */
+  document.querySelectorAll("video[controls]").forEach(v => { if (clips.includes(v)) return;
+    v.addEventListener("play", () => clips.forEach(c => { if (c !== v) c.pause(); }));
+  });
+})();
+</script>
+</body>
+</html>
+
