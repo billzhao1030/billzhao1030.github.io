@@ -9,7 +9,7 @@
 // The flag lives in localStorage, so it covers every page of the site in that
 // browser and is lost when the site data is cleared.
 (function () {
-  var MEASUREMENT_ID = 'G-XXXXXXXXXX';  // your GA4 web stream's Measurement ID
+  var MEASUREMENT_ID = 'G-BLYR5BLKBV';  // your GA4 web stream's Measurement ID
   var PUBLIC_HOST = 'billzhao1030.github.io';  // the host your site is served from
   var FLAG = 'notrack';
 
