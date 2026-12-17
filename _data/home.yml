@@ -48,6 +48,8 @@ about:
 news:
   heading: "News"
   items:
+    - date: "2026.12"
+      text: "Our paper <a href='https://arxiv.org/abs/2609.34276'>NavHarness: Towards Lifelong Embodied Navigation</a> is accepted to <strong>ICLR 2027</strong>! A training-free harness that makes memory processing part of the navigation loop \u2014 see the <a href='NavHarness/'>project page</a> and <a href='https://github.com/billzhao1030/NavHarness'>code</a>."
     - date: "2026.10"
       text: "New blog post: <a href='blog/atomic-skills-and-an-agent/'>Atomic Moves, Agentic Hands</a> — robot hands learn the moves, an agent solves the cube: two simulated Shadow hands solve random Rubik's cubes with RL-trained atomic moves that always return to one grip, a CFOP agent (a planner or a language model) and an executor. See the <a href='ShadowRubik/'>interactive project page</a>."
     - date: "2026.10"
@@ -79,7 +81,7 @@ projects:
   heading: "Publications"
   items:
     - title: "NavHarness: Towards Lifelong Embodied Navigation"
-      venue: "Preprint, 2026"
+      venue: "International Conference on Learning Representations (ICLR), 2027"
       authors: "<strong>Xunyi Zhao</strong><sup>*</sup>, Jian Zhou<sup>*</sup>, Sihao Lin, Gengze Zhou, Zerui Li, Xinyu Yan, Jiajun Liu, Anton van den Hengel, Qi Wu"
       note: "<sup>*</sup> Equal contribution"
       image: "assets/projects/navharness-tp.jpg"
