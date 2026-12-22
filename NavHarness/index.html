@@ -380,10 +380,10 @@ pre.code,pre.bib{background:#f1f5fb;border-radius:var(--radius)}
     <div class="card stat"><div class="v">83.7<small>%</small></div><div class="l">GOAT-Bench s-SR with GPT-6 Astra, using SLAM-estimated rather than simulator poses</div></div>
     <div class="card stat"><div class="v">36.9<small>%</small></div><div class="l">GOAT-Bench e-SR: tours in which every subtask succeeds (strongest prior: 8.6)</div></div>
     <div class="card stat"><div class="v">85.9<small>%</small></div><div class="l">IR2R-CE s-SR with GPT-6 Astra (SeqWalker: 36)</div></div>
-    <div class="card stat"><div class="v">+18.6<small>–34.8</small></div><div class="l">s-SR points over the same backbone in independent sessions, across four reasoning models</div></div>
+    <div class="card stat"><div class="v">+18.6<small>–34.8</small></div><div class="l">s-SR points over the same-backbone MIP baseline, across four reasoning models</div></div>
   </div>
   <div class="card abstract">
-    Frontier models can now perform well on individual embodied navigation tasks through multi-round multimodal reasoning with simple tools. Across successive tasks, however, an agent must also rely on an evolving map and earlier search records, both of which may be incomplete or conflict with new observations. We present <b>NavHarness</b>, a training-free embodied harness towards lifelong navigation that makes memory processing part of the navigation loop. During navigation, its multi-round agentic session draws on maps, task records, and house knowledge, checking them against observations and recording corrections to guide its actions. NavHarness preserves this experience across fresh conversations for new tasks or recovery attempts, while outcome verification and run-end summaries support its later reuse. On GOAT-Bench, NavHarness improves s-SR over context-only independent sessions by <b>18.6 points</b> with Astra and <b>22.6</b> with Opus 5. Using SLAM-estimated poses, NavHarness with GPT-6 Astra achieves state-of-the-art task success of <b>83.7 s-SR</b> with <b>36.9 e-SR</b> on GOAT-Bench and <b>85.9 s-SR</b> on IR2R-CE. To understand these gains, we examine how experience is carried between sessions and find that structured recovery handovers outperform length-matched summaries. In extended deployments across houses, consolidation improves navigation beyond retaining maps and task records, with case studies showing how agents use earlier experience to interpret new goals, investigate unresolved questions, and resume failed searches. We suggest that progress towards lifelong navigation depends on how successive reasoning sessions build on prior experience, alongside improvements in single-task capability.
+    Frontier models can now perform well on individual embodied navigation tasks through multi-round multimodal reasoning with simple tools. Across successive tasks, however, an agent must also rely on an evolving map and earlier search records, both of which may be incomplete or conflict with new observations. We present <b>NavHarness</b>, a training-free embodied harness towards lifelong navigation that makes memory processing part of the navigation loop. During navigation, its multi-round agentic session draws on maps, task records, and house knowledge, checking them against observations and recording corrections to guide its actions. NavHarness preserves this experience across fresh conversations for new tasks or recovery attempts, while outcome verification and run-end summaries support its later reuse. On GOAT-Bench, NavHarness improves s-SR over the context-only MIP baseline by <b>18.6 points</b> with Astra and <b>22.6</b> with Opus 5. Using SLAM-estimated poses, NavHarness with GPT-6 Astra achieves state-of-the-art task success of <b>83.7 s-SR</b> with <b>36.9 e-SR</b> on GOAT-Bench and <b>85.9 s-SR</b> on IR2R-CE. To understand these gains, we examine how experience is carried between sessions and find that structured recovery handovers outperform length-matched summaries. In extended deployments across houses, consolidation improves navigation beyond retaining maps and task records, with case studies showing how agents use earlier experience to interpret new goals, investigate unresolved questions, and resume failed searches. We suggest that progress towards lifelong navigation depends on how successive reasoning sessions build on prior experience, alongside improvements in single-task capability.
   </div>
 </section>
 
@@ -422,7 +422,7 @@ pre.code,pre.bib{background:#f1f5fb;border-radius:var(--radius)}
 <section id="results">
   <div class="kicker">Results</div>
   <h2>State of the art without simulator poses</h2>
-  <p class="lead">Validation-unseen splits; all 2,669 GOAT-Bench subtasks in 360 episodes across 36 scenes. Ours: mean ± s.d. over three seeds. NavHarness uses no simulator pose, global navmesh, auxiliary perception model or navigation-specific learned policy.</p>
+  <p class="lead">Validation-unseen splits; all 2,669 GOAT-Bench subtasks in 360 episodes across 36 scenes. Ours: mean ± s.d. over three seeds. NavHarness uses no simulator pose, global navmesh, auxiliary perception model or navigation-specific learned policy. The <a href="https://arxiv.org/abs/2607.26148" target="_blank" rel="noopener">MIP</a> baseline runs the same backbone in a fresh session per task, with no map, retained records or harness.</p>
   <div class="tabs" role="tablist" data-tabs="bench">
     <button class="on" data-k="goat">GOAT-Bench</button><button data-k="ir2r">IR2R-CE</button>
   </div>
@@ -430,8 +430,8 @@ pre.code,pre.bib{background:#f1f5fb;border-radius:var(--radius)}
     <div class="card tbl-wrap" id="tbl"></div>
     <div class="card chart">
       <h4>Same backbone, with and without the harness</h4>
-      <div class="sub" id="dbsub">s-SR (%) · independent context-only sessions → NavHarness</div>
-      <div class="legend"><span><i style="background:var(--nomem)"></i>Independent sessions</span><span><i style="background:var(--full)"></i>NavHarness</span></div>
+      <div class="sub" id="dbsub">s-SR (%) · MIP → NavHarness</div>
+      <div class="legend"><span><i style="background:var(--nomem)"></i>MIP</span><span><i style="background:var(--full)"></i>NavHarness</span></div>
       <div id="dumbbell"></div><div class="sub" style="margin-top:22px" id="dbsub2"></div><div id="dumbbell2"></div>
     </div>
   </div>
@@ -444,7 +444,7 @@ pre.code,pre.bib{background:#f1f5fb;border-radius:var(--radius)}
   <p class="lead">Opus 5 on the full GOAT-Bench validation-unseen split with matched task budgets, three seeds. Each bar is the paired s-SR change from the full harness, with its 95% confidence interval.</p>
   <div class="card abl" id="abl"></div>
   <div class="takeaways">
-    <div class="card take"><b>A longer conversation is not memory.</b>A single session continued across tasks scores 54.9, below fresh independent sessions at 58.9: it keeps outdated goals and observations that compete with the current task.</div>
+    <div class="card take"><b>A longer conversation is not memory.</b>A single session continued across tasks scores 54.9, below MIP at 58.9, which starts afresh for each task: the longer conversation keeps outdated goals and observations that compete with the current task.</div>
     <div class="card take"><b>Both maps and records carry weight.</b>Clearing the map costs 12.6 points and hiding task records 9.7; with neither, later tasks lose 14.7 points and repeat searches that retained experience avoids.</div>
     <div class="card take"><b>How experience is handed over matters.</b>A matched-length ordinary summary trails the structured handover by 8.3 points; another task's handover is worse than an empty one.</div>
   </div>
@@ -563,7 +563,7 @@ function renderTable(k){
  let h=`<table class="t"><thead><tr><th>Method</th>${T.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
  h+=`<tr class="grp"><td colspan="${n+1}">Prior methods · simulator pose${T.prior.length>keep?` <button class="more" id="more">${showAll?'show fewer':'show all '+T.prior.length}</button>`:''}</td></tr>`;
  prior.forEach(r=>{h+=`<tr class="prior"><td>${r[0]}${r[1]?`<span class="bb">${r[1]}</span>`:''}</td>${r.slice(3).map(v=>`<td>${v}</td>`).join('')}</tr>`});
- h+=`<tr class="grp"><td colspan="${n+1}">NavHarness · SLAM pose <span class="gnote">small: same backbone, independent sessions</span></td></tr>`;
+ h+=`<tr class="grp"><td colspan="${n+1}">NavHarness · SLAM pose <span class="gnote">small: MIP, same backbone</span></td></tr>`;
  T.ours.forEach(r=>{const best=r[0]==='GPT-6 Astra';
   h+=`<tr class="nh${best?' best':''}"><td>${r[0]}</td>${r[2].map((v,j)=>`<td class="hl"><span class="big">${f(v[0])}</span><span class="pm">±${v[1].toFixed(1)}</span><span class="from">${f(r[1][j][0])}</span></td>`).join('')}</tr>`;});
  h+=`</tbody></table><div class="tnote">${T.note}</div>`;
@@ -577,13 +577,13 @@ function renderTable(k){
   <div class="gain" style="left:calc((${x(a)} + ${x(b)})/2)">+${(b-a).toFixed(1)}</div></div></div>`}).join('');};
  bell('dumbbell',0,k==='goat'?35:25,90); bell('dumbbell2',2,-2,40);
  document.getElementById('dbsub2').textContent=(k==='goat'?'GOAT-Bench':'IR2R-CE')+' e-SR (%) · every task in the sequence succeeds';
- document.getElementById('dbsub').textContent=(k==='goat'?'GOAT-Bench':'IR2R-CE')+' s-SR (%) · independent sessions → NavHarness';
+ document.getElementById('dbsub').textContent=(k==='goat'?'GOAT-Bench':'IR2R-CE')+' s-SR (%) · MIP → NavHarness';
 }
 renderTable('goat');
 
 /* ── ablations ── */
 (()=>{const G=[
- ['A. Session policies','var(--blue)',[['Independent sessions',58.9,.9,34.9,-22.6,-26.3,-19.0],['Single session',54.9,1.1,32.8,-26.6,-30.5,-22.8],['Independent sessions + pre-stop verification',62.4,.8,36.5,-19.1,-22.4,-16.4]]],
+ ['A. Session policies','var(--blue)',[['MIP',58.9,.9,34.9,-22.6,-26.3,-19.0],['Single session',54.9,1.1,32.8,-26.6,-30.5,-22.8],['MIP + pre-stop verification',62.4,.8,36.5,-19.1,-22.4,-16.4]]],
  ['B. Cross-task memory','var(--teal)',[['Clear map after each task (keep records)',68.9,.8,39.8,-12.6,-15.6,-9.7],['Hide earlier task records (keep map)',71.8,.7,41.8,-9.7,-12.5,-7.0],['No cross-task memory',66.8,.9,37.4,-14.7,-16.9,-12.4]]],
  ['C. Recovery handovers','var(--violet)',[['No recovery (same task budget)',71.1,.9,46.1,-10.4,-13.2,-7.7],['Recovery + empty handover',72.9,.8,44.7,-8.6,-11.3,-6.0],['Recovery + another task’s handover',68.5,1.0,44.8,-13.0,-16.1,-10.0],['Recovery + matched-length summary',73.2,.7,47.0,-8.3,-11.0,-5.7]]],
  ['D. Completion checks','var(--amber)',[['No pre-stop verification',76.1,.8,47.0,-5.4,-7.8,-3.1],['No post-stop certification',79.0,.6,48.2,-2.5,-4.5,-.6],['One stop view instead of four',78.6,.7,47.9,-2.9,-5.0,-.9]]]];
